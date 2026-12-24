@@ -9,6 +9,10 @@ export function RequireAuth({ children, home }: { children: ReactNode; home?: Re
   const location = useLocation();
 
   if (status === 'loading') {
+    // index.html already shows the outline of the app to a browser that was signed in
+    if (document.documentElement.classList.contains('ww-returning') && document.getElementById('ww-splash')) {
+      return null;
+    }
     return (
       <Center mih="100vh">
         <Loader size="sm" />
