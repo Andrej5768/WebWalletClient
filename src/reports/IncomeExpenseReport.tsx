@@ -22,12 +22,14 @@ export function IncomeExpenseReport({ period }: { period: Period }) {
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
         <Figure
           label={t('reports.income')}
-          value={formatMoney(data?.income ?? 0, currency)}
+          amount={data?.income ?? 0}
+          currency={currency}
           className="income"
         />
         <Figure
           label={t('reports.expense')}
-          value={formatMoney(data?.expense ?? 0, currency)}
+          amount={data?.expense ?? 0}
+          currency={currency}
           className="expense"
         />
         <Figure label={t('reports.net')} value={formatMoney(data?.net ?? 0, currency, { signed: true })} />
@@ -37,38 +39,40 @@ export function IncomeExpenseReport({ period }: { period: Period }) {
         <IncomeExpenseChart months={data?.months ?? []} currency={currency} height={280} />
       </Card>
       <Card withBorder radius="md" p={0}>
-        <Table highlightOnHover>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t('reports.month')}</Table.Th>
-              <Table.Th ta="right">{t('reports.income')}</Table.Th>
-              <Table.Th ta="right">{t('reports.expense')}</Table.Th>
-              <Table.Th ta="right">{t('reports.net')}</Table.Th>
-              <Table.Th ta="right">{t('reports.savingsRate')}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {[...(data?.months ?? [])].reverse().map((month) => (
-              <Table.Tr key={month.month}>
-                <Table.Td>{capitalize(formatMonthShort(month.month))}</Table.Td>
-                <Table.Td ta="right" className="num income">
-                  {formatMoney(month.income ?? 0, currency)}
-                </Table.Td>
-                <Table.Td ta="right" className="num expense">
-                  {formatMoney(month.expense ?? 0, currency)}
-                </Table.Td>
-                <Table.Td ta="right" className="num">
-                  {formatMoney(month.net ?? 0, currency, { signed: true })}
-                </Table.Td>
-                <Table.Td ta="right" className="num">
-                  <Text size="sm" c="dimmed" span>
-                    {formatPercent(month.savingsRate)}
-                  </Text>
-                </Table.Td>
+        <Table.ScrollContainer minWidth={560}>
+          <Table highlightOnHover>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t('reports.month')}</Table.Th>
+                <Table.Th ta="right">{t('reports.income')}</Table.Th>
+                <Table.Th ta="right">{t('reports.expense')}</Table.Th>
+                <Table.Th ta="right">{t('reports.net')}</Table.Th>
+                <Table.Th ta="right">{t('reports.savingsRate')}</Table.Th>
               </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+            </Table.Thead>
+            <Table.Tbody>
+              {[...(data?.months ?? [])].reverse().map((month) => (
+                <Table.Tr key={month.month}>
+                  <Table.Td>{capitalize(formatMonthShort(month.month))}</Table.Td>
+                  <Table.Td ta="right" className="num income">
+                    {formatMoney(month.income ?? 0, currency)}
+                  </Table.Td>
+                  <Table.Td ta="right" className="num expense">
+                    {formatMoney(month.expense ?? 0, currency)}
+                  </Table.Td>
+                  <Table.Td ta="right" className="num">
+                    {formatMoney(month.net ?? 0, currency, { signed: true })}
+                  </Table.Td>
+                  <Table.Td ta="right" className="num">
+                    <Text size="sm" c="dimmed" span>
+                      {formatPercent(month.savingsRate)}
+                    </Text>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
       </Card>
     </Stack>
   );

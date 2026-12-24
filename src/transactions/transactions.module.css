@@ -38,6 +38,19 @@
   text-align: left;
 }
 
+/* The name opens the transaction: on a phone a finger gets the lines around it as well. */
+@media (max-width: 767.98px) {
+  .title {
+    position: relative;
+  }
+
+  .title::after {
+    content: '';
+    position: absolute;
+    inset: -11px 0;
+  }
+}
+
 .attention {
   border-color: var(--ww-warn-border);
   background: var(--ww-warn-bg);

@@ -26,6 +26,7 @@ import { fire } from './fire';
 import { ShortHistory } from './ShortHistory';
 import { useAverages } from './useAverages';
 import classes from './goals.module.css';
+import { chartArrival } from '../lib/motion';
 
 const STORAGE_KEY = 'ww-fire';
 
@@ -108,7 +109,9 @@ export function FireTab() {
       <Card withBorder radius="md" padding="lg">
         <Stack gap="md">
           <Group justify="space-between">
-            <Text fw={600}>{t('goals.fire.inputs')}</Text>
+            <Text component="h2" fw={600}>
+              {t('goals.fire.inputs')}
+            </Text>
             {Object.keys(overrides).length > 0 && (
               <Anchor component="button" type="button" size="xs" onClick={reset}>
                 {t('goals.fire.reset')}
@@ -230,17 +233,20 @@ export function FireTab() {
           ))}
         </SimpleGrid>
         <Card withBorder radius="md" padding="lg">
-          <Text fw={600} mb="sm">
+          <Text component="h2" fw={600} mb="sm">
             {t('goals.fire.projection')}
           </Text>
           <LineChart
+            role="img"
+            lineProps={chartArrival()}
+            aria-label={t('goals.fire.projection')}
             h={260}
             data={result.path.map((value, index) => ({
               year: String(thisYear + index),
               [capitalLabel]: Math.round(value),
             }))}
             dataKey="year"
-            series={[{ name: capitalLabel, color: 'blue.6' }]}
+            series={[{ name: capitalLabel, color: 'var(--ww-chart-main)' }]}
             referenceLines={levels.flatMap((level) => {
               if (!Number.isFinite(level.value)) return [];
               const name = t(`goals.fire.levels.${level.key}`);

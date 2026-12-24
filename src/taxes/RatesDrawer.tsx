@@ -144,7 +144,7 @@ function RatesForm({ year, settings, onClose }: { year: number; settings: TaxSet
         decimalSeparator=","
         value={values[key]}
         onChange={(value) => set(key, typeof value === 'number' ? value : Number(value) || 0)}
-        styles={changed ? { input: { borderColor: 'var(--mantine-color-yellow-6)' } } : undefined}
+        styles={changed ? { input: { borderColor: 'var(--ww-warn-border)' } } : undefined}
       />
     );
   };

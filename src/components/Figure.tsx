@@ -1,18 +1,49 @@
 import { Card, Text, Tooltip } from '@mantine/core';
+import { formatMoney } from '../lib/money';
+import { useCountUp } from '../lib/motion';
 import classes from './Figure.module.css';
+
+/** A number on its way to its value; a screen reader gets the value itself, not the frames. */
+export function Counted({ value, format }: { value: number; format: (value: number) => string }) {
+  const shown = useCountUp(value);
+  if (shown === value) return format(value);
+  return (
+    <>
+      <span aria-hidden>{format(shown)}</span>
+      <span className={classes.spoken}>{format(value)}</span>
+    </>
+  );
+}
 
 /** A labelled key number on a card. */
 export function Figure({
   label,
   value,
+  amount,
+  currency,
+  count,
+  format,
   note,
   className,
 }: {
   label: string;
-  value: string;
+  /** The number as text. With `amount` it is not needed: the figure formats the amount itself. */
+  value?: string;
+  /** A money amount that counts up or down to its value when it appears or changes. */
+  amount?: number;
+  currency?: string;
+  /** Any other number that counts to its value, written by `format`. */
+  count?: number;
+  format?: (value: number) => string;
   note?: string;
   className?: string;
 }) {
+  const counted =
+    count !== undefined && format
+      ? { value: count, format }
+      : amount !== undefined && currency
+        ? { value: amount, format: (shown: number) => formatMoney(shown, currency) }
+        : null;
   return (
     <Card withBorder radius="md" padding="md">
       <Text size="xs" c="dimmed" fw={500}>
@@ -26,7 +57,7 @@ export function Figure({
         mt={4}
         style={{ overflowWrap: 'anywhere' }}
       >
-        {value}
+        {counted ? <Counted value={counted.value} format={counted.format} /> : value}
       </Text>
       {note && (
         <Text size="xs" c="dimmed" mt={2}>

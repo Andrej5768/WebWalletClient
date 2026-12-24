@@ -14,6 +14,7 @@ import type { Period } from '../lib/periods';
 import { useSpending } from './api';
 import { ShareBar } from '../components/Figure';
 import { QueryError, UnconvertedAlert } from '../components/feedback';
+import { chartArrival } from '../lib/motion';
 
 type Row = Schemas['CategorySpending'];
 
@@ -63,6 +64,8 @@ export function SpendingReport({ period }: { period: Period }) {
           <Card withBorder radius="md" padding="lg" w={{ base: '100%', sm: 300 }}>
             <Stack align="center" gap="xs">
               <DonutChart
+                role="img"
+                pieProps={chartArrival()}
                 data={chart}
                 size={220}
                 thickness={28}

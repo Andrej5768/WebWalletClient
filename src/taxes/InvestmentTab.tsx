@@ -76,12 +76,14 @@ export function InvestmentTab({
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
         <Figure
           label={t('taxes.investments.dividends', { year })}
-          value={uah(data.dividendsUah)}
+          count={data.dividendsUah}
+          format={uah}
           note={t('taxes.investments.dividendsNote', { count: data.dividends.length })}
         />
         <Figure
           label={t('taxes.investments.profit')}
-          value={uah(data.profit, true)}
+          count={data.profit}
+          format={(shown) => uah(shown, true)}
           className={data.profit < 0 ? 'expense' : data.profit > 0 ? 'income' : ''}
           note={
             data.carriedIn > 0
@@ -91,7 +93,8 @@ export function InvestmentTab({
         />
         <Figure
           label={t('taxes.investments.toPay')}
-          value={uah(data.total)}
+          count={data.total}
+          format={uah}
           note={t('taxes.investments.toPayNote', { pdfo: uah(data.pdfo), military: uah(data.military) })}
         />
         <Figure

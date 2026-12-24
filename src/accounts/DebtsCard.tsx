@@ -28,7 +28,9 @@ export function DebtsCard() {
     <Card withBorder radius="md" padding="lg">
       <Stack gap="sm">
         <div>
-          <Text fw={600}>{t('accounts.debts.title')}</Text>
+          <Text component="h2" fw={600}>
+            {t('accounts.debts.title')}
+          </Text>
           <Text size="sm" c="dimmed">
             {t('accounts.debts.hint')}
           </Text>

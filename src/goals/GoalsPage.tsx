@@ -120,12 +120,14 @@ export function GoalsPage() {
             <div className={classes.figures}>
               <Figure
                 label={t('goals.saved')}
-                value={formatMoney(data.saved, currency)}
+                amount={data.saved}
+                currency={currency}
                 note={t('goals.savedOf', { target: formatMoney(data.target, currency) })}
               />
               <Figure
                 label={t('goals.monthly')}
-                value={formatMoney(data.monthlyNeeded, currency)}
+                amount={data.monthlyNeeded}
+                currency={currency}
                 note={t('goals.monthlyNote')}
               />
               <Figure

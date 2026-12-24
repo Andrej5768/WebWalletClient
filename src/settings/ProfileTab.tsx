@@ -98,6 +98,7 @@ export function ProfileTab() {
                 {t('settings.profile.language')}
               </Text>
               <SegmentedControl
+                aria-label={t('settings.profile.language')}
                 data={[
                   { value: 'uk', label: 'Українська' },
                   { value: 'en', label: 'English' },

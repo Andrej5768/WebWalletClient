@@ -53,17 +53,19 @@ export function PositionsTab({ accountId }: { accountId?: number }) {
     <Stack gap="md">
       <UnconvertedAlert currencies={data.unconvertedCurrencies} />
       <SimpleGrid cols={{ base: 2, sm: dayKnown ? 3 : 2 }} spacing="sm">
-        <Figure label={t('invPositions.value')} value={money(data.value)} />
+        <Figure label={t('invPositions.value')} count={data.value} format={money} />
         <Figure
           label={t('invPositions.unrealized')}
-          value={money(data.unrealized, true)}
+          count={data.unrealized}
+          format={(shown) => money(shown, true)}
           className={data.unrealized < 0 ? 'expense' : data.unrealized > 0 ? 'income' : ''}
           note={data.unrealizedShare != null ? formatPercent(data.unrealizedShare) : undefined}
         />
         {dayKnown && (
           <Figure
             label={t('invPositions.day')}
-            value={money(data.dayChange, true)}
+            count={data.dayChange}
+            format={(shown) => money(shown, true)}
             className={data.dayChange < 0 ? 'expense' : data.dayChange > 0 ? 'income' : ''}
           />
         )}

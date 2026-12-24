@@ -57,16 +57,19 @@ export function DashboardPage() {
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
         <Figure
           label={t('balance.netWorth.label')}
-          value={formatMoney(summary.data?.netWorth ?? 0, currency)}
+          amount={summary.data?.netWorth ?? 0}
+          currency={currency}
         />
         <Figure
           label={t('dashboard.income')}
-          value={formatMoney(current?.income ?? 0, currency)}
+          amount={current?.income ?? 0}
+          currency={currency}
           className="income"
         />
         <Figure
           label={t('dashboard.expense')}
-          value={formatMoney(current?.expense ?? 0, currency)}
+          amount={current?.expense ?? 0}
+          currency={currency}
           note={
             current?.savingsRate != null
               ? t('dashboard.savingsRate', { percent: Math.round(current.savingsRate * 100) })
@@ -119,7 +122,9 @@ export function DashboardPage() {
         <Stack gap="md">
           <Card withBorder radius="md" padding="lg">
             <Group justify="space-between" mb="md">
-              <Text fw={600}>{t('reports.tabs.spending')}</Text>
+              <Text component="h2" fw={600}>
+                {t('reports.tabs.spending')}
+              </Text>
               <Anchor component={Link} to="/reports" size="sm">
                 {t('dashboard.allReports')}
               </Anchor>
@@ -159,7 +164,7 @@ export function DashboardPage() {
           </Card>
 
           <Card withBorder radius="md" padding="lg">
-            <Text fw={600} mb="md">
+            <Text component="h2" fw={600} mb="md">
               {t('dashboard.sixMonths')}
             </Text>
             {monthly.isLoading ? (
@@ -173,7 +178,9 @@ export function DashboardPage() {
         <Stack gap="md">
           <Card withBorder radius="md" padding="lg">
             <Group justify="space-between" mb="md">
-              <Text fw={600}>{t('nav.budget')}</Text>
+              <Text component="h2" fw={600}>
+                {t('nav.budget')}
+              </Text>
               <Anchor component={Link} to="/budget" size="sm">
                 {t('dashboard.allEnvelopes')}
               </Anchor>
@@ -214,7 +221,9 @@ export function DashboardPage() {
 
           <Card withBorder radius="md" padding={0}>
             <Group justify="space-between" p="lg" pb="sm">
-              <Text fw={600}>{t('dashboard.recent')}</Text>
+              <Text component="h2" fw={600}>
+                {t('dashboard.recent')}
+              </Text>
               <Anchor component={Link} to="/transactions" size="sm">
                 {t('dashboard.allTransactions')}
               </Anchor>

@@ -7,6 +7,7 @@ import { capitalize, formatMonthShort, formatPercent } from '../../lib/format';
 import { formatMoney } from '../../lib/money';
 import { kyivToday, periodOf } from '../../lib/periods';
 import { useIncomeExpense } from '../api';
+import { chartArrival } from '../../lib/motion';
 
 /** Income and expenses side by side with what was left, for the last 12 months. */
 export function CashFlowView() {
@@ -40,13 +41,18 @@ export function CashFlowView() {
       <UnconvertedAlert currencies={data.unconvertedCurrencies} />
       <Card withBorder radius="md" padding="lg">
         <CompositeChart
+          role="img"
+          barProps={chartArrival()}
+          lineProps={chartArrival()}
+          areaProps={chartArrival()}
+          aria-label={t('analytics.cashflow.subtitle')}
           h={300}
           data={chart}
           dataKey="month"
           series={[
-            { name: income, color: 'green.6', type: 'bar' },
-            { name: expense, color: 'red.6', type: 'bar' },
-            { name: net, color: 'dark.4', type: 'line' },
+            { name: income, color: 'var(--ww-income)', type: 'bar' },
+            { name: expense, color: 'var(--ww-expense)', type: 'bar' },
+            { name: net, color: 'var(--ww-chart-net)', type: 'line' },
           ]}
           withLegend
           valueFormatter={(value) => formatMoney(value, currency)}
@@ -61,36 +67,38 @@ export function CashFlowView() {
         </Text>
       </Card>
       <Card withBorder radius="md" p={0}>
-        <Table highlightOnHover>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t('reports.month')}</Table.Th>
-              <Table.Th ta="right">{income}</Table.Th>
-              <Table.Th ta="right">{expense}</Table.Th>
-              <Table.Th ta="right">{net}</Table.Th>
-              <Table.Th ta="right">{t('reports.savingsRate')}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {[...data.months].reverse().map((month) => (
-              <Table.Tr key={month.month}>
-                <Table.Td>{capitalize(formatMonthShort(month.month))}</Table.Td>
-                <Table.Td ta="right" className="num income">
-                  {formatMoney(month.income, currency)}
-                </Table.Td>
-                <Table.Td ta="right" className="num expense">
-                  {formatMoney(month.expense, currency)}
-                </Table.Td>
-                <Table.Td ta="right" className="num">
-                  {formatMoney(month.net, currency, { signed: true })}
-                </Table.Td>
-                <Table.Td ta="right" className="num">
-                  {formatPercent(month.savingsRate)}
-                </Table.Td>
+        <Table.ScrollContainer minWidth={560}>
+          <Table highlightOnHover>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t('reports.month')}</Table.Th>
+                <Table.Th ta="right">{income}</Table.Th>
+                <Table.Th ta="right">{expense}</Table.Th>
+                <Table.Th ta="right">{net}</Table.Th>
+                <Table.Th ta="right">{t('reports.savingsRate')}</Table.Th>
               </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+            </Table.Thead>
+            <Table.Tbody>
+              {[...data.months].reverse().map((month) => (
+                <Table.Tr key={month.month}>
+                  <Table.Td>{capitalize(formatMonthShort(month.month))}</Table.Td>
+                  <Table.Td ta="right" className="num income">
+                    {formatMoney(month.income, currency)}
+                  </Table.Td>
+                  <Table.Td ta="right" className="num expense">
+                    {formatMoney(month.expense, currency)}
+                  </Table.Td>
+                  <Table.Td ta="right" className="num">
+                    {formatMoney(month.net, currency, { signed: true })}
+                  </Table.Td>
+                  <Table.Td ta="right" className="num">
+                    {formatPercent(month.savingsRate)}
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
       </Card>
     </Stack>
   );

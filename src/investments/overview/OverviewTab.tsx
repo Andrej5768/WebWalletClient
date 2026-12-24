@@ -28,6 +28,7 @@ import { CurrencySwitch } from '../CurrencySwitch';
 import { useDisplayCurrency } from '../useDisplayCurrency';
 import { fromFirstMoney, RANGES, rangeFrom, result, type Range, type Result } from './model';
 import classes from './overview.module.css';
+import { chartArrival } from '../../lib/motion';
 
 // Provided by the dividends part: the next payments with a link to the calendar.
 const UpcomingPayments = lazy(() =>
@@ -98,7 +99,8 @@ function Figures({ data }: { data: Portfolio }) {
     <SimpleGrid cols={{ base: 2, md: 5 }} spacing="sm">
       <Figure
         label={t('invOverview.value')}
-        value={money(data.value)}
+        count={data.value}
+        format={money}
         note={
           // Without two market closes there is no change of the day to speak of
           data.positions.some((position) => position.dayChange != null)
@@ -109,12 +111,14 @@ function Figures({ data }: { data: Portfolio }) {
       {/* What was brought minus what was taken out, so that value minus it is the whole result */}
       <Figure
         label={t('invOverview.invested')}
-        value={money(data.deposited)}
+        count={data.deposited}
+        format={money}
         note={t('invOverview.investedNote', { result: money(data.value - data.deposited, true) })}
       />
       <Figure
         label={t('invOverview.unrealized')}
-        value={money(data.unrealized, true)}
+        count={data.unrealized}
+        format={(shown) => money(shown, true)}
         className={sign(data.unrealized)}
         note={t('invOverview.unrealizedNote', {
           share: data.unrealizedShare != null ? formatSigned(data.unrealizedShare) : '—',
@@ -123,13 +127,15 @@ function Figures({ data }: { data: Portfolio }) {
       />
       <Figure
         label={t('invOverview.realized', { year: kyivToday().year() })}
-        value={money(data.realizedThisYear, true)}
+        count={data.realizedThisYear}
+        format={(shown) => money(shown, true)}
         className={sign(data.realizedThisYear)}
         note={t('invOverview.realizedNote')}
       />
       <Figure
         label={t('invOverview.dividends')}
-        value={money(data.dividendsLast12Months)}
+        count={data.dividendsLast12Months}
+        format={money}
         note={t('invOverview.dividendsNote')}
       />
     </SimpleGrid>
@@ -192,7 +198,7 @@ function ValueChart({ accountId }: { accountId?: number }) {
     <Card withBorder radius="md" padding="lg">
       <Stack gap="sm">
         <Group justify="space-between" wrap="wrap">
-          <Title order={3} size="h5">
+          <Title order={2} size="h5">
             {t('invOverview.chart.title')}
           </Title>
           <Group gap="xs" wrap="wrap">
@@ -234,6 +240,11 @@ function ValueChart({ accountId }: { accountId?: number }) {
           </Text>
         ) : (
           <CompositeChart
+            role="img"
+            barProps={chartArrival()}
+            lineProps={chartArrival()}
+            areaProps={chartArrival()}
+            aria-label={t('invOverview.chart.title')}
             h={300}
             data={rows.map((row) => ({
               label: row.label,
@@ -243,8 +254,8 @@ function ValueChart({ accountId }: { accountId?: number }) {
             }))}
             dataKey="label"
             series={[
-              { name: valueName, color: 'cobalt.6', type: 'area' },
-              { name: depositedName, color: 'gray.5', type: 'line', strokeDasharray: '2 3' },
+              { name: valueName, color: 'var(--ww-chart-main)', type: 'area' },
+              { name: depositedName, color: 'var(--ww-chart-muted)', type: 'line', strokeDasharray: '2 3' },
               ...(withBenchmark
                 ? [{ name: benchmarkLine, color: 'orange.5', type: 'line' as const, strokeDasharray: '6 4' }]
                 : []),
@@ -430,7 +441,7 @@ function Allocation({
   }));
   return (
     <Card withBorder radius="md" padding="lg">
-      <Title order={3} size="h5" mb="sm">
+      <Title order={2} size="h5" mb="sm">
         {title}
       </Title>
       {parts.length === 0 ? (
@@ -440,6 +451,8 @@ function Allocation({
       ) : (
         <Stack gap="sm" align="center">
           <DonutChart
+            role="img"
+            pieProps={chartArrival()}
             data={data}
             size={160}
             thickness={22}

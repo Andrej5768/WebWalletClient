@@ -8,6 +8,7 @@ import type { Period } from '../lib/periods';
 import { useNetWorth } from './api';
 import { Figure } from '../components/Figure';
 import { QueryError, UnconvertedAlert } from '../components/feedback';
+import { chartArrival } from '../lib/motion';
 
 export function NetWorthReport({ period }: { period: Period }) {
   const { t } = useTranslation();
@@ -39,30 +40,36 @@ export function NetWorthReport({ period }: { period: Period }) {
       <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="sm">
         <Figure
           label={t('reports.assets')}
-          value={formatMoney(last?.assets ?? 0, currency)}
+          amount={last?.assets ?? 0}
+          currency={currency}
           note={change((month) => month.assets)}
         />
         <Figure
           label={t('reports.debts')}
-          value={formatMoney(last?.liabilities ?? 0, currency)}
+          amount={last?.liabilities ?? 0}
+          currency={currency}
           note={change((month) => month.liabilities)}
           className="expense"
         />
         <Figure
           label={t('reports.netWorth')}
-          value={formatMoney(last?.netWorth ?? 0, currency)}
+          amount={last?.netWorth ?? 0}
+          currency={currency}
           note={change((month) => month.netWorth)}
         />
       </SimpleGrid>
       <Card withBorder radius="md" padding="lg">
         <AreaChart
+          role="img"
+          areaProps={chartArrival()}
+          aria-label={t('reports.netWorth')}
           h={300}
           data={chart}
           dataKey="month"
           series={[
-            { name: t('reports.netWorth'), color: 'cobalt.6' },
-            { name: t('reports.assets'), color: 'green.6', strokeDasharray: '5 5' },
-            { name: t('reports.debts'), color: 'red.6', strokeDasharray: '5 5' },
+            { name: t('reports.netWorth'), color: 'var(--ww-chart-main)' },
+            { name: t('reports.assets'), color: 'var(--ww-income)', strokeDasharray: '5 5' },
+            { name: t('reports.debts'), color: 'var(--ww-expense)', strokeDasharray: '5 5' },
           ]}
           withLegend
           withGradient

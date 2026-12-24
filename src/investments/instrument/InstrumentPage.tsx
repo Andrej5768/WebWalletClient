@@ -186,18 +186,21 @@ function Summary({ detail, money }: { detail: PositionDetail; money: Money }) {
       <Figure label={t('invInstrument.averagePrice')} value={money(detail.averagePrice)} />
       <Figure
         label={t('invInstrument.value')}
-        value={money(detail.value)}
+        count={detail.value}
+        format={money}
         note={t('invInstrument.cost', { cost: money(detail.cost) })}
       />
       <Figure
         label={t('invInstrument.unrealized')}
-        value={money(detail.unrealized, true)}
+        count={detail.unrealized}
+        format={(shown) => money(shown, true)}
         note={share != null ? formatPercent(share) : undefined}
         className={detail.unrealized < 0 ? 'expense' : 'income'}
       />
       <Figure
         label={t('invInstrument.realized')}
-        value={money(detail.realized, true)}
+        count={detail.realized}
+        format={(shown) => money(shown, true)}
         note={t('invInstrument.realizedNote')}
         className={detail.realized < 0 ? 'expense' : detail.realized > 0 ? 'income' : ''}
       />

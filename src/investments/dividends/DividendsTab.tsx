@@ -39,6 +39,7 @@ import {
   STATUSES,
 } from './model';
 import { PaymentsList } from './PaymentsList';
+import { chartArrival } from '../../lib/motion';
 
 /** Expected payments warned about above the calendar at most. */
 const MAX_WARNINGS = 3;
@@ -129,13 +130,15 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
         <Figure
           label={t('invDividends.next12')}
-          value={money(data.next12Months)}
+          count={data.next12Months}
+          format={money}
           note={t('invDividends.next12Net', { amount: money(data.next12MonthsNet) })}
           className="income"
         />
         <Figure
           label={t('invDividends.monthly')}
-          value={money(data.monthly)}
+          count={data.monthly}
+          format={money}
           note={t('invDividends.monthlyNote')}
         />
         <Figure
@@ -151,11 +154,16 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
       </SimpleGrid>
 
       <Card withBorder radius="md" padding="lg">
-        <Text fw={600}>{t('invDividends.chart')}</Text>
+        <Text component="h2" fw={600}>
+          {t('invDividends.chart')}
+        </Text>
         <Text size="xs" c="dimmed" mb="sm">
           {t('invDividends.chartHint')}
         </Text>
         <BarChart
+          role="img"
+          barProps={chartArrival()}
+          aria-label={t('invDividends.chartHint')}
           h={240}
           data={chartData}
           dataKey="month"
@@ -250,11 +258,16 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
 
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
         <Card withBorder radius="md" padding="lg">
-          <Text fw={600}>{t('invDividends.received')}</Text>
+          <Text component="h2" fw={600}>
+            {t('invDividends.received')}
+          </Text>
           <Text size="xs" c="dimmed" mb="sm">
             {t('invDividends.receivedNet', { amount: money(data.received12Months) })}
           </Text>
           <BarChart
+            role="img"
+            barProps={chartArrival()}
+            aria-label={t('invDividends.receivedNet', { amount: money(data.received12Months) })}
             h={200}
             data={received.map((item) => ({
               month: formatMonthShort(item.month),
@@ -269,7 +282,7 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
           />
         </Card>
         <Card withBorder radius="md" padding="lg">
-          <Text fw={600} mb="sm">
+          <Text component="h2" fw={600} mb="sm">
             {t('invDividends.payers')}
           </Text>
           <Stack gap="sm">

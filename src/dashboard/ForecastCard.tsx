@@ -30,7 +30,9 @@ export function ForecastCard() {
   return (
     <Card withBorder radius="md" padding="lg">
       <Group justify="space-between" mb="md">
-        <Text fw={600}>{t('dashboard.forecast.title')}</Text>
+        <Text component="h2" fw={600}>
+          {t('dashboard.forecast.title')}
+        </Text>
         <MinimumEditor value={minimum} currency={forecast.data?.currency ?? 'UAH'} onChange={changeMinimum} />
       </Group>
       {forecast.isError ? (

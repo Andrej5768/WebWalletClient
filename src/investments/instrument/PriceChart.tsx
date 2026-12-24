@@ -7,6 +7,7 @@ import { formatDay, formatDayShort } from '../../lib/format';
 import { formatMoney } from '../../lib/money';
 import { isoDate, kyivToday } from '../../lib/periods';
 import { usePrices, type Operation } from '../api';
+import { chartArrival } from '../../lib/motion';
 
 const RANGES = { year: 1, threeYears: 3, all: 20 } as const;
 type Range = keyof typeof RANGES;
@@ -37,7 +38,9 @@ export function PriceChart({
   return (
     <div>
       <Group justify="space-between" mb="sm">
-        <Text fw={600}>{t('invInstrument.chart.title')}</Text>
+        <Text component="h2" fw={600}>
+          {t('invInstrument.chart.title')}
+        </Text>
         <SegmentedControl
           size="xs"
           aria-label={t('invInstrument.chart.range')}
@@ -57,10 +60,13 @@ export function PriceChart({
         </Text>
       ) : (
         <LineChart
+          role="img"
+          lineProps={chartArrival()}
+          aria-label={price}
           h={260}
           data={points.map((point) => ({ date: point.date, [price]: point.close }))}
           dataKey="date"
-          series={[{ name: price, color: 'cobalt.6' }]}
+          series={[{ name: price, color: 'var(--ww-chart-main)' }]}
           withDots={false}
           curveType="linear"
           gridAxis="y"
@@ -77,14 +83,14 @@ export function PriceChart({
                   {
                     y: averagePrice,
                     label: t('invInstrument.chart.average', { price: formatMoney(averagePrice, currency) }),
-                    color: 'gray.6',
+                    color: 'var(--ww-chart-muted)',
                     strokeDasharray: '5 5',
                   },
                 ]
               : []),
             ...trades.map((trade) => ({
               x: nearest(points, trade.date),
-              color: trade.type === 'BUY' ? 'green.6' : 'red.6',
+              color: trade.type === 'BUY' ? 'var(--ww-income)' : 'var(--ww-expense)',
               label: t(`investments.operationTypes.${trade.type}`),
             })),
           ]}

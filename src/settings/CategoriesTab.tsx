@@ -114,6 +114,7 @@ export function CategoriesTab() {
     <Stack gap="md" maw={900}>
       <Group justify="space-between" wrap="wrap">
         <SegmentedControl
+          aria-label={t('settings.categories.kind')}
           value={kind}
           onChange={(value) => setKind(value as Kind)}
           data={[

@@ -22,6 +22,7 @@ import { formatMoney } from '../../lib/money';
 import { kyivToday } from '../../lib/periods';
 import { useCompare } from './api';
 import { commonDays, comparePeriods, truncate, type ComparePeriods, type ComparePreset } from './model';
+import { chartArrival } from '../../lib/motion';
 
 const PRESETS: ComparePreset[] = ['mom', 'yoy', 'custom'];
 
@@ -45,6 +46,7 @@ export function CompareView() {
     <Stack gap="md">
       <Group justify="space-between" wrap="wrap" gap="sm">
         <SegmentedControl
+          aria-label={t('transactions.period')}
           value={preset}
           onChange={(value) => setPreset(value as ComparePreset)}
           data={PRESETS.map((value) => ({ value, label: t(`analytics.compare.${value}`) }))}
@@ -110,8 +112,8 @@ function CompareResult({
     <Stack gap="md">
       <UnconvertedAlert currencies={data.unconvertedCurrencies} />
       <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="sm">
-        <Figure label={t('analytics.compare.periodA')} value={money(data.totalA)} note={labelA} />
-        <Figure label={t('analytics.compare.periodB')} value={money(data.totalB)} note={labelB} />
+        <Figure label={t('analytics.compare.periodA')} count={data.totalA} format={money} note={labelA} />
+        <Figure label={t('analytics.compare.periodB')} count={data.totalB} format={money} note={labelB} />
         <Figure
           label={t('analytics.compare.change')}
           value={formatMoney(data.change, currency, { signed: true })}
@@ -135,12 +137,15 @@ function CompareResult({
           {t('analytics.compare.cumulativeHint')}
         </Text>
         <LineChart
+          role="img"
+          lineProps={chartArrival()}
+          aria-label={t('analytics.compare.cumulative')}
           h={260}
           data={chart}
           dataKey="day"
           series={[
-            { name: labelA, color: 'blue.7' },
-            { name: labelB, color: 'gray.5', strokeDasharray: '6 5' },
+            { name: labelA, color: 'var(--ww-chart-main)' },
+            { name: labelB, color: 'var(--ww-chart-muted)', strokeDasharray: '6 5' },
           ]}
           withLegend
           withDots={false}
@@ -153,54 +158,56 @@ function CompareResult({
         />
       </Card>
       <Card withBorder radius="md" p={0}>
-        <Table highlightOnHover>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t('analytics.compare.category')}</Table.Th>
-              <Table.Th ta="right">{t('analytics.compare.periodA')}</Table.Th>
-              <Table.Th ta="right">{t('analytics.compare.periodB')}</Table.Th>
-              <Table.Th ta="right">{t('analytics.compare.change')}</Table.Th>
-              <Table.Th ta="right">%</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {data.categories.map((row) => (
-              <Table.Tr key={row.categoryId ?? 'none'}>
-                <Table.Td>{name(row)}</Table.Td>
+        <Table.ScrollContainer minWidth={620}>
+          <Table highlightOnHover>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t('analytics.compare.category')}</Table.Th>
+                <Table.Th ta="right">{t('analytics.compare.periodA')}</Table.Th>
+                <Table.Th ta="right">{t('analytics.compare.periodB')}</Table.Th>
+                <Table.Th ta="right">{t('analytics.compare.change')}</Table.Th>
+                <Table.Th ta="right">%</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {data.categories.map((row) => (
+                <Table.Tr key={row.categoryId ?? 'none'}>
+                  <Table.Td>{name(row)}</Table.Td>
+                  <Table.Td ta="right" className="num">
+                    {money(row.a)}
+                  </Table.Td>
+                  <Table.Td ta="right" className="num">
+                    {money(row.b)}
+                  </Table.Td>
+                  <Table.Td
+                    ta="right"
+                    className={`num ${row.change > 0 ? 'expense' : row.change < 0 ? 'income' : ''}`}
+                  >
+                    {formatMoney(row.change, currency, { signed: true })}
+                  </Table.Td>
+                  <Table.Td ta="right" className="num">
+                    {formatPercent(row.changeShare)}
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+              <Table.Tr fw={600} bg="var(--ww-subtle)">
+                <Table.Td>{t('analytics.compare.total')}</Table.Td>
                 <Table.Td ta="right" className="num">
-                  {money(row.a)}
+                  {money(data.totalA)}
                 </Table.Td>
                 <Table.Td ta="right" className="num">
-                  {money(row.b)}
-                </Table.Td>
-                <Table.Td
-                  ta="right"
-                  className={`num ${row.change > 0 ? 'expense' : row.change < 0 ? 'income' : ''}`}
-                >
-                  {formatMoney(row.change, currency, { signed: true })}
+                  {money(data.totalB)}
                 </Table.Td>
                 <Table.Td ta="right" className="num">
-                  {formatPercent(row.changeShare)}
+                  {formatMoney(data.change, currency, { signed: true })}
+                </Table.Td>
+                <Table.Td ta="right" className="num">
+                  {formatPercent(data.changeShare)}
                 </Table.Td>
               </Table.Tr>
-            ))}
-            <Table.Tr fw={600} bg="var(--ww-subtle)">
-              <Table.Td>{t('analytics.compare.total')}</Table.Td>
-              <Table.Td ta="right" className="num">
-                {money(data.totalA)}
-              </Table.Td>
-              <Table.Td ta="right" className="num">
-                {money(data.totalB)}
-              </Table.Td>
-              <Table.Td ta="right" className="num">
-                {formatMoney(data.change, currency, { signed: true })}
-              </Table.Td>
-              <Table.Td ta="right" className="num">
-                {formatPercent(data.changeShare)}
-              </Table.Td>
-            </Table.Tr>
-          </Table.Tbody>
-        </Table>
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
       </Card>
       <Text size="xs" c="dimmed">
         {t('analytics.compare.legend')}

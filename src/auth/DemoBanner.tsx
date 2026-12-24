@@ -42,7 +42,7 @@ export function DemoBanner() {
         <Text size="sm" style={{ flex: 1 }}>
           {expires ? t('auth.demo.banner', { date: expires }) : t('auth.demo.bannerNoDate')}
         </Text>
-        <Button size="xs" variant="filled" color="yellow" onClick={() => setOpened(true)}>
+        <Button size="xs" variant="filled" color="yellow" autoContrast onClick={() => setOpened(true)}>
           {t('auth.demo.keep')}
         </Button>
       </Alert>
