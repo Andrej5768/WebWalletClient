@@ -14,8 +14,6 @@ export interface Envelope {
   available: number;
 }
 
-export const monthKey = (date: dayjs.Dayjs) => date.format('YYYY-MM');
-
 /** "2026-10" from the URL, or the current month when it is missing or malformed. */
 export function parseMonth(value: string | null, today: dayjs.Dayjs = kyivToday()): dayjs.Dayjs {
   const parsed = value && /^\d{4}-\d{2}$/.test(value) ? dayjs(`${value}-01`) : null;

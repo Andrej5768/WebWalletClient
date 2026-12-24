@@ -28,7 +28,7 @@ import { MoneyInput } from '../../components/MoneyInput';
 import { locale } from '../../i18n';
 import { currencyOptions } from '../../lib/currencies';
 import { formatDay } from '../../lib/format';
-import { formatMoney } from '../../lib/money';
+import { formatMoney, toNumber } from '../../lib/money';
 import {
   investmentKeys,
   isBrokerage,
@@ -45,7 +45,6 @@ import {
   INCOMES,
   initialOperationValues,
   MONEY,
-  toNumber,
   toOperationBody,
   tradeAmount,
   TRADES,

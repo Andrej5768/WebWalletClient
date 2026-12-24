@@ -1,4 +1,4 @@
-import { roundTo } from '../../lib/money';
+import { roundTo, toNumber } from '../../lib/money';
 import { isoDate, kyivToday } from '../../lib/periods';
 import type { Operation, OperationRequest, OperationType, PositionDetail } from '../api';
 
@@ -29,8 +29,6 @@ export const TRADES: OperationType[] = ['BUY', 'SELL'];
 export const INCOMES: OperationType[] = ['DIVIDEND', 'COUPON'];
 /** Movements of money: no instrument, any currency. */
 export const MONEY: OperationType[] = ['DEPOSIT', 'WITHDRAWAL', 'EXCHANGE'];
-
-export const toNumber = (value: number | string): number => (value === '' ? 0 : Number(value));
 
 export function initialOperationValues(
   operation: Operation | null,

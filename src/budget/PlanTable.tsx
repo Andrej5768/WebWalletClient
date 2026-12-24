@@ -5,7 +5,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { useTranslation } from 'react-i18next';
 import { locale } from '../i18n';
 import { evaluate } from '../lib/arithmetic';
-import { formatQuantity } from '../lib/money';
+import { formatEditable, formatQuantity } from '../lib/money';
+import { shiftMonth } from '../lib/periods';
 import {
   linesOf,
   missesPlan,
@@ -25,8 +26,6 @@ export interface PlanActions {
 
 const whole = (value: number) => formatQuantity(Math.round(value), 0);
 const signedWhole = (value: number) => (value > 0 ? '+' : value < 0 ? '−' : '') + whole(Math.abs(value));
-// Plain spaces between the thousands: easier to edit than the non-breaking ones of the locale
-const editable = (value: number) => formatQuantity(value, 2).replace(/[\u00a0\u202f]/g, ' ');
 
 function monthLabel(month: string) {
   const date = dayjs(`${month}-01`).toDate();
@@ -81,8 +80,7 @@ export function PlanTable({
     const element = sheet.current;
     if (!ready || !element) return;
     scrolled.current = true;
-    const anchor = () =>
-      scrollTo(element, dayjs(`${current}-01`).subtract(1, 'month').format('YYYY-MM'), false);
+    const anchor = () => scrollTo(element, shiftMonth(current, -1), false);
     anchor();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(anchor);
@@ -499,7 +497,7 @@ export function PlanInput({
       placeholder="—"
       value={draft ?? (value ? whole(value) : '')}
       onFocus={(event) => {
-        setDraft(value ? editable(value) : '');
+        setDraft(value ? formatEditable(value) : '');
         event.currentTarget.select();
       }}
       onChange={(event) => setDraft(event.currentTarget.value)}

@@ -14,7 +14,6 @@ export type OperationRequest = Schemas['OperationRequest'];
 export type OperationType = OperationRequest['type'];
 export type History = Schemas['HistoryResponse'];
 export type Benchmark = NonNullable<Schemas['BenchmarkInfo']>['key'];
-export type DividendCalendar = Schemas['CalendarResponse'];
 export type DividendEvent = Schemas['CalendarEvent'];
 
 /** Keys under the `investments` prefix, refreshed together after a change. */
@@ -121,13 +120,6 @@ export function useInstrument(id: number | undefined) {
     queryKey: investmentKeys.instrument(id ?? 0),
     queryFn: () => unwrap(api.GET('/api/v1/investments/instruments/{id}', { params: { path: { id: id! } } })),
     enabled: id !== undefined,
-  });
-}
-
-export function useInstruments() {
-  return useQuery({
-    queryKey: investmentKeys.instruments,
-    queryFn: () => unwrap(api.GET('/api/v1/investments/instruments')),
   });
 }
 

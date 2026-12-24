@@ -25,7 +25,7 @@ import dayjs from 'dayjs';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
-import { toProblem } from '../api/errors';
+import { formErrors, toProblem } from '../api/errors';
 import { check } from '../api/http';
 import {
   invalidateLedger,
@@ -46,7 +46,6 @@ import { formatDayShort } from '../lib/format';
 import { formatMoney } from '../lib/money';
 import { isoDate, kyivToday } from '../lib/periods';
 import { locale } from '../i18n';
-import { formErrors } from '../transactions/form';
 import {
   requestOf,
   useRecurringPayments,

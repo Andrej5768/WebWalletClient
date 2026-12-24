@@ -68,8 +68,3 @@ export function monthPeriod(month: string): { from: string; to: string } {
   const start = dayjs(`${month}-01`);
   return { from: isoDate(start), to: isoDate(start.endOf('month')) };
 }
-
-/** "2026-10" moved by a number of months. */
-export function shiftMonth(month: string, by: number): string {
-  return dayjs(`${month}-01`).add(by, 'month').format('YYYY-MM');
-}

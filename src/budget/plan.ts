@@ -4,12 +4,10 @@ import { api } from '../api/client';
 import { unwrap } from '../api/http';
 import { queryKeys } from '../api/queries';
 import type { Schemas } from '../api/client';
-import { kyivToday } from '../lib/periods';
-import { monthKey } from './model';
+import { kyivToday, monthKey } from '../lib/periods';
 
 export type BudgetPlan = Schemas['BudgetPlanResponse'];
 export type PlanRow = Schemas['BudgetPlanRow'];
-export type PlanCell = Schemas['BudgetPlanCell'];
 export type PlanTotals = Schemas['BudgetPlanTotals'];
 
 /** Months shown before and after the current one. */

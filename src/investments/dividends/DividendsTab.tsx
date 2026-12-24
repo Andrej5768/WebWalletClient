@@ -22,7 +22,7 @@ import { Figure, ShareBar } from '../../components/Figure';
 import { QueryError, UnconvertedAlert } from '../../components/feedback';
 import { formatDayShort, formatMonthTitle, formatMonthShort, formatPercent } from '../../lib/format';
 import { formatMoney } from '../../lib/money';
-import { isoDate, kyivToday } from '../../lib/periods';
+import { isoDate, kyivToday, monthKey, shiftMonth } from '../../lib/periods';
 import { useDividends, type DividendEvent } from '../api';
 import { CurrencySwitch } from '../CurrencySwitch';
 import { useDisplayCurrency } from '../useDisplayCurrency';
@@ -53,7 +53,7 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
   const display = useDisplayCurrency();
   const accounts = useAccounts();
   const today = useMemo(() => kyivToday(), []);
-  const currentMonth = today.format('YYYY-MM');
+  const currentMonth = monthKey(today);
   const [view, setView] = useState<'calendar' | 'list'>('calendar');
   // Null until chosen: the calendar opens on the nearest month with payments
   const [chosenMonth, setMonth] = useState<string | null>(null);
@@ -97,15 +97,15 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
       [label('FORECAST')]: totals?.forecast ?? 0,
     };
   });
-  const past = monthsFrom(dayjs(`${currentMonth}-01`).subtract(11, 'month').format('YYYY-MM'), 12);
+  const past = monthsFrom(shiftMonth(currentMonth, -11), 12);
   const received = receivedByMonth(events, past);
   const maxPayer = Math.max(0, ...data.receivedByInstrument.map((item) => item.amount));
   const expected = events.filter((event) => event.status === 'EXPECTED').slice(-MAX_WARNINGS);
   const monthEvents = ofMonth(events, month);
   const monthTotal = monthEvents.reduce((sum, event) => sum + event.grossInTarget, 0);
-  const minMonth = dayjs(from).format('YYYY-MM');
-  const maxMonth = dayjs(to).format('YYYY-MM');
-  const shift = (months: number) => setMonth(dayjs(`${month}-01`).add(months, 'month').format('YYYY-MM'));
+  const minMonth = monthKey(dayjs(from));
+  const maxMonth = monthKey(dayjs(to));
+  const shift = (months: number) => setMonth(shiftMonth(month, months));
 
   // On the account that holds it, as a coupon for a bond
   const addDividend = (event: DividendEvent) =>

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { isPreset, kyivToday, periodOf } from './periods';
+import { isPreset, kyivToday, monthKey, periodOf, shiftMonth } from './periods';
 
 const today = dayjs('2026-10-15');
 
@@ -33,5 +33,13 @@ describe('kyivToday', () => {
   it('uses the Kyiv date, not the browser one', () => {
     // 22:30 UTC on 31 October is already 1 November in Kyiv (UTC+2 in winter).
     expect(kyivToday(new Date('2026-10-31T22:30:00Z')).format('YYYY-MM-DD')).toBe('2026-11-01');
+  });
+});
+
+describe('months', () => {
+  it('names the month of a date and moves it across years', () => {
+    expect(monthKey(today)).toBe('2026-10');
+    expect(shiftMonth('2026-01', -1)).toBe('2025-12');
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
   });
 });

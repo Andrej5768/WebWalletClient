@@ -17,6 +17,7 @@ import {
 } from '../api/queries';
 import { QueryError } from '../components/feedback';
 import { locale } from '../i18n';
+import { capitalize } from '../lib/format';
 import { formatMoney } from '../lib/money';
 import { kyivToday } from '../lib/periods';
 import { intParam } from '../lib/useUrlParams';
@@ -142,7 +143,7 @@ export function TransactionsPage() {
       .toLocaleDateString(locale(i18n.language), { weekday: 'long', day: 'numeric', month: 'long' });
     if (day.isSame(today, 'day')) return `${t('transactions.today')}, ${formatted}`;
     if (day.isSame(today.subtract(1, 'day'), 'day')) return `${t('transactions.yesterday')}, ${formatted}`;
-    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    return capitalize(formatted);
   };
 
   return (

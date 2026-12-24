@@ -17,7 +17,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Figure } from '../components/Figure';
 import { QueryError, UnconvertedAlert } from '../components/feedback';
-import { formatDate, formatDay, formatPercent } from '../lib/format';
+import { formatDate, formatDay } from '../lib/format';
 import { formatMoney, formatQuantity } from '../lib/money';
 import {
   downloadPropertyDeclaration,
@@ -27,10 +27,7 @@ import {
   useTaxProfile,
   type InvestmentTaxReport,
 } from './api';
-import { downloadCsv } from './model';
-
-const uah = (value: number, signed = false) => formatMoney(value, 'UAH', { signed });
-const rate = (value: number) => formatPercent(value / 100);
+import { downloadCsv, rate, uah } from './model';
 
 /** The taxes of the dividends and sales of a year and what goes to the yearly declaration. */
 export function InvestmentTab({

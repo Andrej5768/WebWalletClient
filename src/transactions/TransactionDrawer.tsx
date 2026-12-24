@@ -25,7 +25,7 @@ import { ArrowLeftRight, Info, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
-import { toProblem } from '../api/errors';
+import { formErrors, toProblem } from '../api/errors';
 import { check } from '../api/http';
 import {
   invalidateLedger,
@@ -44,15 +44,13 @@ import { MoneyInput } from '../components/MoneyInput';
 import { categorySelectData } from '../lib/categories';
 import { currencyOptions } from '../lib/currencies';
 import { selectableAccounts } from '../lib/accounts';
-import { formatMoney } from '../lib/money';
+import { formatMoney, toNumber } from '../lib/money';
 import {
   categorized,
-  formErrors,
   initialTransactionValues,
   splitRemainder,
   swapAccounts,
   switchType,
-  toNumber,
   toTransactionBody,
   type FormType,
   type TransactionValues,

@@ -23,8 +23,8 @@ import { invalidateLedger, useAccounts, useCategories, usePayees } from '../api/
 import { AmountInput } from '../components/AmountInput';
 import { selectableAccounts } from '../lib/accounts';
 import { categorySelectData } from '../lib/categories';
+import { toNumber } from '../lib/money';
 import { isoDate, kyivToday } from '../lib/periods';
-import { toNumber } from './form';
 
 interface Row {
   key: number;

@@ -20,10 +20,6 @@
   gap: 16px;
 }
 
-.child td:first-child {
-  padding-left: 48px;
-}
-
 .stack {
   display: flex;
   height: 22px;

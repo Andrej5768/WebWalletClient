@@ -2,10 +2,9 @@ import { Anchor, Center, Drawer, Loader, SimpleGrid, Stack, Text, TextInput } fr
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { toProblem } from '../api/errors';
+import { formErrors, toProblem } from '../api/errors';
 import { ProblemAlert } from '../components/feedback';
 import { FormFooter } from '../components/FormFooter';
-import { formErrors } from '../transactions/form';
 import { invalidateTaxes, saveTaxProfile, useTaxProfile, type TaxProfile } from './api';
 
 /** The form keeps the tax office as one four-digit code; the server takes its region and district. */

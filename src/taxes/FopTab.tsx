@@ -37,10 +37,16 @@ import {
   type FopIncome,
   type FopReport,
 } from './api';
-import { downloadCsv, esvMonthly, fopRateText, initialQuarter, markFor, quarterState } from './model';
-
-const uah = (value: number, signed = false) => formatMoney(value, 'UAH', { signed });
-const rate = (value: number) => formatPercent(value / 100);
+import {
+  downloadCsv,
+  esvMonthly,
+  fopRateText,
+  initialQuarter,
+  markFor,
+  quarterState,
+  rate,
+  uah,
+} from './model';
 
 /** The taxes of the sole proprietor by quarter, with the incomes they come from. */
 export function FopTab({ year, onRates, onProfile }: { year: number; onRates(): void; onProfile(): void }) {
