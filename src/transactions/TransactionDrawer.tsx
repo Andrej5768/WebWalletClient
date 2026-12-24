@@ -61,18 +61,18 @@ import { FopIncomeSwitch } from '../taxes/FopIncomeSwitch';
 import { SplitEditor } from './SplitEditor';
 import { useSplitTransfer } from './transferPairs';
 
-/** Fields the form renders; a backend error on any other field is shown in the alert. */
+/**
+ * Fields whose inputs show a backend error themselves; an error on any other field is shown in the alert. The payee
+ * and the tags are not here: their inputs are bound to other names than the request fields.
+ */
 const FORM_FIELDS = [
-  'type',
   'amount',
   'date',
   'accountId',
   'toAccountId',
   'toAmount',
-  'payeeName',
   'categoryId',
   'splits',
-  'tagIds',
   'comment',
   'originalAmount',
   'originalCurrency',

@@ -145,7 +145,13 @@ export function AccountsPage() {
         </Group>
       </Group>
 
-      <QueryError error={accounts.error ?? summary.error} onRetry={() => void accounts.refetch()} />
+      <QueryError
+        error={accounts.error ?? summary.error}
+        onRetry={() => {
+          void accounts.refetch();
+          void summary.refetch();
+        }}
+      />
       {monobank.data?.lastError && (
         <Alert
           color="yellow"

@@ -1,4 +1,5 @@
 import type { FopQuarter, IncomeReason, TaxRates } from './api';
+import { locale } from '../i18n';
 import { saveBlob } from '../lib/download';
 import { formatPercent } from '../lib/format';
 import { formatMoney } from '../lib/money';
@@ -8,6 +9,10 @@ export const uah = (value: number, signed = false) => formatMoney(value, 'UAH', 
 
 /** A tax rate kept as a number of percent, e.g. 5 for "5 %". */
 export const rate = (value: number) => formatPercent(value / 100);
+
+/** "41,4500" / "41.4500": the rate of the National Bank, always with its four decimals. */
+export const exchangeRate = (value: number) =>
+  new Intl.NumberFormat(locale(), { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(value);
 
 export const TAB_KEYS = ['fop', 'investments'] as const;
 export type TaxTab = (typeof TAB_KEYS)[number];

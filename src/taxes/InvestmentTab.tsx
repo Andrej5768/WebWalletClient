@@ -27,7 +27,7 @@ import {
   useTaxProfile,
   type InvestmentTaxReport,
 } from './api';
-import { downloadCsv, rate, uah } from './model';
+import { downloadCsv, exchangeRate, rate, uah } from './model';
 
 /** The taxes of the dividends and sales of a year and what goes to the yearly declaration. */
 export function InvestmentTab({
@@ -137,7 +137,7 @@ export function InvestmentTab({
                   </Table.Td>
                   <Table.Td ta="right">
                     <Text size="sm" c="dimmed" className="num">
-                      {dividend.rate != null ? dividend.rate.toFixed(4).replace('.', ',') : '—'}
+                      {dividend.rate != null ? exchangeRate(dividend.rate) : '—'}
                     </Text>
                   </Table.Td>
                   <Table.Td ta="right" className="num">

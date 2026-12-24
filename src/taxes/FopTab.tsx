@@ -40,6 +40,7 @@ import {
 import {
   downloadCsv,
   esvMonthly,
+  exchangeRate,
   fopRateText,
   initialQuarter,
   markFor,
@@ -445,7 +446,7 @@ function Incomes({
                     </Table.Td>
                     <Table.Td ta="right">
                       <Text size="sm" c="dimmed" className="num">
-                        {income.rate != null ? income.rate.toFixed(4).replace('.', ',') : '—'}
+                        {income.rate != null ? exchangeRate(income.rate) : '—'}
                       </Text>
                     </Table.Td>
                     <Table.Td ta="right" className="num" fw={500}>
