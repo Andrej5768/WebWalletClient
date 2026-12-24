@@ -7,7 +7,7 @@ import { api, type Schemas } from '../api/client';
 import { check } from '../api/http';
 import { invalidateLedger, useTags } from '../api/queries';
 import { confirmDelete } from '../components/confirm';
-import { ProblemAlert } from '../components/feedback';
+import { ProblemAlert, QueryError } from '../components/feedback';
 import { FormFooter } from '../components/FormFooter';
 import { mantineColor, type PaletteColor } from '../lib/palette';
 import { ColorSwatches } from './ColorSwatches';
@@ -29,8 +29,9 @@ export function TagsTab() {
           {t('settings.tags.add')}
         </Button>
       </Group>
+      <QueryError error={tags.error} onRetry={() => void tags.refetch()} />
       <Card withBorder radius="md" padding="lg">
-        {(tags.data ?? []).length === 0 ? (
+        {tags.isSuccess && tags.data.length === 0 ? (
           <Text c="dimmed" ta="center">
             {t('settings.tags.empty')}
           </Text>

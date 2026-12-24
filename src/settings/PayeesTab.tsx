@@ -7,6 +7,7 @@ import { Link } from 'react-router';
 import { api } from '../api/client';
 import { check } from '../api/http';
 import { invalidateLedger, usePayees } from '../api/queries';
+import { QueryError } from '../components/feedback';
 import { confirmDelete } from '../components/confirm';
 
 interface Draft {
@@ -58,6 +59,7 @@ export function PayeesTab() {
           onChange={(event) => setFilter(event.currentTarget.value)}
         />
       </Group>
+      <QueryError error={payees.error} onRetry={() => void payees.refetch()} />
       <Card withBorder radius="md" p={0}>
         {visible.map((payee) => {
           const draft = editing?.id === payee.id ? editing : null;
@@ -142,7 +144,7 @@ export function PayeesTab() {
             </Group>
           );
         })}
-        {visible.length === 0 && (
+        {payees.isSuccess && visible.length === 0 && (
           <Text c="dimmed" ta="center" py="xl">
             {t('settings.payees.empty')}
           </Text>

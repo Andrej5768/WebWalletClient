@@ -2,11 +2,9 @@ import {
   Autocomplete,
   Badge,
   Button,
-  Center,
   Checkbox,
   Drawer,
   Group,
-  Loader,
   NumberInput,
   Radio,
   SegmentedControl,
@@ -38,7 +36,7 @@ import {
 import { CategoryIcon } from '../components/CategoryIcon';
 import { confirmDelete } from '../components/confirm';
 import { Figure } from '../components/Figure';
-import { ProblemAlert } from '../components/feedback';
+import { FormLoading, ProblemAlert } from '../components/feedback';
 import { MoneyInput } from '../components/MoneyInput';
 import { categorySelectData } from '../lib/categories';
 import { ratesFromAccounts } from '../lib/currencies';
@@ -91,9 +89,7 @@ export function RecurringDrawer({
   return (
     <Drawer opened onClose={onClose} position="right" size={560} title={<Text fw={600}>{title}</Text>}>
       {!ready ? (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
+        <FormLoading queries={[recurring, accounts]} />
       ) : view === 'list' ? (
         <RecurringList payments={recurring.data} onView={onView} />
       ) : (

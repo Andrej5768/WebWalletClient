@@ -4,11 +4,9 @@ import {
   Anchor,
   Autocomplete,
   Button,
-  Center,
   Collapse,
   Drawer,
   Group,
-  Loader,
   SegmentedControl,
   Select,
   SimpleGrid,
@@ -37,7 +35,7 @@ import {
 } from '../api/queries';
 import { ensureTagIds } from '../api/tags';
 import { confirmDelete } from '../components/confirm';
-import { ProblemAlert } from '../components/feedback';
+import { FormLoading, ProblemAlert } from '../components/feedback';
 import { FormFooter } from '../components/FormFooter';
 import { AmountInput } from '../components/AmountInput';
 import { MoneyInput } from '../components/MoneyInput';
@@ -104,13 +102,7 @@ export function TransactionDrawer(props: Props) {
         </Text>
       }
     >
-      {ready ? (
-        <TransactionForm {...props} />
-      ) : (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
-      )}
+      {ready ? <TransactionForm {...props} /> : <FormLoading queries={[accounts, tags]} />}
     </Drawer>
   );
 }

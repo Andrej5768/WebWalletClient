@@ -1,9 +1,9 @@
-import { Anchor, Center, Drawer, Loader, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { Anchor, Drawer, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formErrors, toProblem } from '../api/errors';
-import { ProblemAlert } from '../components/feedback';
+import { FormLoading, ProblemAlert } from '../components/feedback';
 import { FormFooter } from '../components/FormFooter';
 import { invalidateTaxes, saveTaxProfile, useTaxProfile, type TaxProfile } from './api';
 
@@ -95,9 +95,7 @@ export function ProfileDrawer({ onClose }: { onClose(): void }) {
       {profile.isSuccess ? (
         <ProfileForm profile={profile.data} onClose={onClose} />
       ) : (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
+        <FormLoading queries={[profile]} />
       )}
     </Drawer>
   );

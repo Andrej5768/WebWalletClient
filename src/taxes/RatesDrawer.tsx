@@ -1,10 +1,8 @@
 import {
   Anchor,
-  Center,
   Divider,
   Drawer,
   Group,
-  Loader,
   MultiSelect,
   NumberInput,
   SegmentedControl,
@@ -17,7 +15,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCategories } from '../api/queries';
-import { ProblemAlert } from '../components/feedback';
+import { FormLoading, ProblemAlert } from '../components/feedback';
 import { FormFooter } from '../components/FormFooter';
 import { categorySelectData } from '../lib/categories';
 import { formatMoney } from '../lib/money';
@@ -65,9 +63,7 @@ export function RatesDrawer({ year, onClose }: { year: number; onClose(): void }
       {settings.data ? (
         <RatesForm year={year} settings={settings.data} onClose={onClose} />
       ) : (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
+        <FormLoading queries={[settings]} />
       )}
     </Drawer>
   );

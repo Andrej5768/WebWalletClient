@@ -1,9 +1,7 @@
 import {
   ActionIcon,
-  Center,
   Drawer,
   Group,
-  Loader,
   NumberInput,
   Select,
   SimpleGrid,
@@ -22,7 +20,7 @@ import { fieldErrors, toProblem } from '../../api/errors';
 import { check, unwrap } from '../../api/http';
 import { invalidateLedger, useAccounts } from '../../api/queries';
 import { confirmDelete } from '../../components/confirm';
-import { ProblemAlert } from '../../components/feedback';
+import { FormLoading, ProblemAlert } from '../../components/feedback';
 import { FormFooter } from '../../components/FormFooter';
 import { MoneyInput } from '../../components/MoneyInput';
 import { locale } from '../../i18n';
@@ -60,8 +58,8 @@ const TYPE_GROUPS: { group: string; types: OperationType[] }[] = [
   { group: 'income', types: ['DIVIDEND', 'COUPON'] },
   { group: 'money', types: ['DEPOSIT', 'WITHDRAWAL', 'EXCHANGE', 'FEE'] },
 ];
+/** The fields that show their own error; a backend error on any other one goes to the alert. */
 const FIELDS = [
-  'type',
   'accountId',
   'instrumentId',
   'date',
@@ -70,7 +68,6 @@ const FIELDS = [
   'fee',
   'amount',
   'tax',
-  'currency',
   'toAmount',
   'toCurrency',
   'splitFrom',
@@ -117,9 +114,7 @@ export function OperationDrawer({ operationId, accountId, instrumentId, type, on
           onClose={onClose}
         />
       ) : (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
+        <FormLoading queries={[accounts, operation]} />
       )}
     </Drawer>
   );
@@ -224,8 +219,10 @@ function OperationForm({
     mutationFn: () =>
       check(api.DELETE('/api/v1/investments/operations/{id}', { params: { path: { id: operation!.id } } })),
     onSuccess: async () => {
-      await invalidateLedger(queryClient);
+      // Closed and forgotten first: refreshing the ledger would ask for the deleted operation again
       onClose();
+      queryClient.removeQueries({ queryKey: [...investmentKeys.all, 'operation', operation!.id] });
+      await invalidateLedger(queryClient);
     },
     meta: { errorShown: true },
   });
