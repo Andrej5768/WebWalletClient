@@ -146,8 +146,7 @@
       "claimTitle": "Keep the account",
       "claimText": "Everything you did in the demo stays. Enter your email and a password; we will send a confirmation email.",
       "claimSubmit": "Keep",
-      "claimed": "Account kept. Check your email: the confirmation message is on its way.",
-      "restricted": "Not available in the demo. Keep the account to use it."
+      "claimed": "Account kept. Check your email: the confirmation message is on its way."
     }
   },
   "nav": {

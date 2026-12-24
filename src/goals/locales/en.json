@@ -86,7 +86,6 @@
       "capitalNow": "Capital now {{amount}}",
       "capital": "Capital",
       "projection": "Capital projection",
-      "reachedIn": "FIRE in {{year}}",
       "levels": {
         "lean": "Lean FIRE",
         "leanNote": "Modest expenses, 70%",

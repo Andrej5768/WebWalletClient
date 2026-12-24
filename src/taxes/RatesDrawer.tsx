@@ -1,7 +1,6 @@
 import {
   Anchor,
   Divider,
-  Drawer,
   Group,
   MultiSelect,
   NumberInput,
@@ -15,7 +14,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCategories } from '../api/queries';
-import { FormLoading, ProblemAlert } from '../components/feedback';
+import { ProblemAlert } from '../components/feedback';
 import { FormFooter } from '../components/FormFooter';
 import { categorySelectData } from '../lib/categories';
 import { formatMoney } from '../lib/money';
@@ -29,6 +28,7 @@ import {
   type TaxSettingsRequest,
 } from './api';
 import { esvMonthly } from './model';
+import { FormDrawer } from '../components/FormDrawer';
 
 type FopGroup = '1' | '2' | '3' | '3vat';
 type NumberField =
@@ -46,26 +46,14 @@ export function RatesDrawer({ year, onClose }: { year: number; onClose(): void }
   const { t } = useTranslation();
   const settings = useTaxSettings(year);
   return (
-    <Drawer
-      opened
+    <FormDrawer
+      title={t('taxes.rates.title', { year })}
+      subtitle={t('taxes.rates.subtitle')}
       onClose={onClose}
-      position="right"
-      size={560}
-      title={
-        <Stack gap={0}>
-          <Text fw={600}>{t('taxes.rates.title', { year })}</Text>
-          <Text size="xs" c="dimmed">
-            {t('taxes.rates.subtitle')}
-          </Text>
-        </Stack>
-      }
+      queries={[settings]}
     >
-      {settings.data ? (
-        <RatesForm year={year} settings={settings.data} onClose={onClose} />
-      ) : (
-        <FormLoading queries={[settings]} />
-      )}
-    </Drawer>
+      {settings.data && <RatesForm year={year} settings={settings.data} onClose={onClose} />}
+    </FormDrawer>
   );
 }
 

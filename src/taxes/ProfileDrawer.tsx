@@ -1,11 +1,12 @@
-import { Anchor, Drawer, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { Anchor, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formErrors, toProblem } from '../api/errors';
-import { FormLoading, ProblemAlert } from '../components/feedback';
+import { ProblemAlert } from '../components/feedback';
 import { FormFooter } from '../components/FormFooter';
 import { invalidateTaxes, saveTaxProfile, useTaxProfile, type TaxProfile } from './api';
+import { FormDrawer } from '../components/FormDrawer';
 
 /** The form keeps the tax office as one four-digit code; the server takes its region and district. */
 interface ProfileValues {
@@ -78,26 +79,14 @@ export function ProfileDrawer({ onClose }: { onClose(): void }) {
   const { t } = useTranslation();
   const profile = useTaxProfile();
   return (
-    <Drawer
-      opened
+    <FormDrawer
+      title={t('taxes.profile.title')}
+      subtitle={t('taxes.profile.subtitle')}
       onClose={onClose}
-      position="right"
-      size={560}
-      title={
-        <Stack gap={0}>
-          <Text fw={600}>{t('taxes.profile.title')}</Text>
-          <Text size="xs" c="dimmed">
-            {t('taxes.profile.subtitle')}
-          </Text>
-        </Stack>
-      }
+      queries={[profile]}
     >
-      {profile.isSuccess ? (
-        <ProfileForm profile={profile.data} onClose={onClose} />
-      ) : (
-        <FormLoading queries={[profile]} />
-      )}
-    </Drawer>
+      {profile.isSuccess && <ProfileForm profile={profile.data} onClose={onClose} />}
+    </FormDrawer>
   );
 }
 

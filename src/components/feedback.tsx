@@ -21,7 +21,8 @@ export function QueryError({ error, onRetry }: { error: unknown; onRetry?: () =>
   );
 }
 
-interface LoadedQuery {
+/** The part of a query a loading panel looks at. */
+export interface LoadedQuery {
   isError: boolean;
   error: unknown;
   refetch: () => unknown;

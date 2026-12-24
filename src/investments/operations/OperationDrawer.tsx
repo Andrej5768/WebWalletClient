@@ -1,14 +1,4 @@
-import {
-  ActionIcon,
-  Drawer,
-  Group,
-  NumberInput,
-  Select,
-  SimpleGrid,
-  Stack,
-  Text,
-  Textarea,
-} from '@mantine/core';
+import { ActionIcon, Group, NumberInput, Select, SimpleGrid, Stack, Text, Textarea } from '@mantine/core';
 import { DayInput } from '../../components/DayInput';
 import { useForm } from '@mantine/form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -20,7 +10,7 @@ import { fieldErrors, toProblem } from '../../api/errors';
 import { check, unwrap } from '../../api/http';
 import { invalidateLedger, useAccounts } from '../../api/queries';
 import { confirmDelete } from '../../components/confirm';
-import { FormLoading, ProblemAlert } from '../../components/feedback';
+import { ProblemAlert } from '../../components/feedback';
 import { FormFooter } from '../../components/FormFooter';
 import { MoneyInput } from '../../components/MoneyInput';
 import { locale } from '../../i18n';
@@ -51,6 +41,7 @@ import {
 import { InstrumentPicker } from './InstrumentPicker';
 import classes from './operations.module.css';
 import { selectableAccounts } from '../../lib/accounts';
+import { FormDrawer } from '../../components/FormDrawer';
 
 /** The types by group, as the type select shows them. */
 const TYPE_GROUPS: { group: string; types: OperationType[] }[] = [
@@ -96,27 +87,19 @@ export function OperationDrawer({ operationId, accountId, instrumentId, type, on
   });
   const ready = accounts.isSuccess && (operationId === null || operation.isSuccess);
   return (
-    <Drawer
-      opened
+    <FormDrawer
+      title={t(operationId ? 'invOperations.editTitle' : 'invOperations.newTitle')}
       onClose={onClose}
-      position="right"
-      size={560}
-      title={<Text fw={600}>{t(operationId ? 'invOperations.editTitle' : 'invOperations.newTitle')}</Text>}
+      queries={[accounts, operation]}
     >
-      {ready ? (
+      {ready && (
         <OperationForm
           operation={operation.data ?? null}
-          defaults={{
-            accountId,
-            instrumentId,
-            type,
-          }}
+          defaults={{ accountId, instrumentId, type }}
           onClose={onClose}
         />
-      ) : (
-        <FormLoading queries={[accounts, operation]} />
       )}
-    </Drawer>
+    </FormDrawer>
   );
 }
 

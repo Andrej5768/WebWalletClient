@@ -3,7 +3,6 @@ import {
   Badge,
   Button,
   Checkbox,
-  Drawer,
   Group,
   NumberInput,
   Radio,
@@ -36,7 +35,7 @@ import {
 import { CategoryIcon } from '../components/CategoryIcon';
 import { confirmDelete } from '../components/confirm';
 import { Figure } from '../components/Figure';
-import { FormLoading, ProblemAlert } from '../components/feedback';
+import { ProblemAlert } from '../components/feedback';
 import { MoneyInput } from '../components/MoneyInput';
 import { categorySelectData } from '../lib/categories';
 import { ratesFromAccounts } from '../lib/currencies';
@@ -54,6 +53,7 @@ import {
 import classes from './recurring.module.css';
 import { alignedStart, endDateForCount, nextDates, perMonth, scheduleText } from './schedule';
 import { selectableAccounts } from '../lib/accounts';
+import { FormDrawer } from '../components/FormDrawer';
 
 const FREQUENCIES: Frequency[] = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
 const TOLERANCES = [0, 10, 25];
@@ -87,15 +87,14 @@ export function RecurringDrawer({
         ? t('recurring.form.newTitle')
         : t('recurring.form.editTitle');
   return (
-    <Drawer opened onClose={onClose} position="right" size={560} title={<Text fw={600}>{title}</Text>}>
-      {!ready ? (
-        <FormLoading queries={[recurring, accounts]} />
-      ) : view === 'list' ? (
-        <RecurringList payments={recurring.data} onView={onView} />
-      ) : (
-        <RecurringForm key={String(view)} recurring={editing ?? null} onDone={() => onView('list')} />
-      )}
-    </Drawer>
+    <FormDrawer title={title} onClose={onClose} queries={[recurring, accounts]}>
+      {ready &&
+        (view === 'list' ? (
+          <RecurringList payments={recurring.data} onView={onView} />
+        ) : (
+          <RecurringForm key={String(view)} recurring={editing ?? null} onDone={() => onView('list')} />
+        ))}
+    </FormDrawer>
   );
 }
 

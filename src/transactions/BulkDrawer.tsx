@@ -1,4 +1,4 @@
-import { ActionIcon, Autocomplete, Button, Drawer, Group, Select, Stack, Table, Text } from '@mantine/core';
+import { ActionIcon, Autocomplete, Button, Group, Select, Stack, Table, Text } from '@mantine/core';
 import { DayInput } from '../components/DayInput';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, X } from 'lucide-react';
@@ -13,7 +13,7 @@ import { selectableAccounts } from '../lib/accounts';
 import { categorySelectData } from '../lib/categories';
 import { toNumber } from '../lib/money';
 import { isoDate, kyivToday } from '../lib/periods';
-import { FormLoading } from '../components/feedback';
+import { FormDrawer } from '../components/FormDrawer';
 
 interface Row {
   key: number;
@@ -51,15 +51,14 @@ export function BulkDrawer({ onClose }: { onClose: () => void }) {
   const payees = usePayees();
   const ready = accounts.isSuccess && categories.isSuccess && payees.isSuccess;
   return (
-    <Drawer
-      opened
-      onClose={onClose}
-      position="right"
+    <FormDrawer
+      title={t('transactions.bulk.title')}
       size={920}
-      title={<Text fw={600}>{t('transactions.bulk.title')}</Text>}
+      onClose={onClose}
+      queries={[accounts, categories, payees]}
     >
-      {ready ? <BulkForm onClose={onClose} /> : <FormLoading queries={[accounts, categories, payees]} />}
-    </Drawer>
+      {ready && <BulkForm onClose={onClose} />}
+    </FormDrawer>
   );
 }
 

@@ -5,7 +5,6 @@ import {
   Autocomplete,
   Button,
   Collapse,
-  Drawer,
   Group,
   SegmentedControl,
   Select,
@@ -35,7 +34,7 @@ import {
 } from '../api/queries';
 import { ensureTagIds } from '../api/tags';
 import { confirmDelete } from '../components/confirm';
-import { FormLoading, ProblemAlert } from '../components/feedback';
+import { ProblemAlert } from '../components/feedback';
 import { FormFooter } from '../components/FormFooter';
 import { AmountInput } from '../components/AmountInput';
 import { MoneyInput } from '../components/MoneyInput';
@@ -58,6 +57,7 @@ import type { Transaction } from './model';
 import { FopIncomeSwitch } from '../taxes/FopIncomeSwitch';
 import { SplitEditor } from './SplitEditor';
 import { useSplitTransfer } from './transferPairs';
+import { FormDrawer } from '../components/FormDrawer';
 
 /**
  * Fields whose inputs show a backend error themselves; an error on any other field is shown in the alert. The payee
@@ -91,19 +91,14 @@ export function TransactionDrawer(props: Props) {
   const tags = useTags();
   const ready = accounts.isSuccess && tags.isSuccess;
   return (
-    <Drawer
-      opened
-      onClose={props.onClose}
-      position="right"
+    <FormDrawer
+      title={t(props.transaction ? 'transactions.form.editTitle' : 'transactions.form.newTitle')}
       size={520}
-      title={
-        <Text fw={600}>
-          {t(props.transaction ? 'transactions.form.editTitle' : 'transactions.form.newTitle')}
-        </Text>
-      }
+      onClose={props.onClose}
+      queries={[accounts, tags]}
     >
-      {ready ? <TransactionForm {...props} /> : <FormLoading queries={[accounts, tags]} />}
-    </Drawer>
+      {ready && <TransactionForm {...props} />}
+    </FormDrawer>
   );
 }
 
