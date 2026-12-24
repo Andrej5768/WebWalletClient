@@ -5,9 +5,10 @@ import { FormLoading } from './feedback';
 
 const loading = { isError: false, error: null, refetch: vi.fn() };
 
-it('shows no error while the lists of a form are loading', () => {
+it('shows the outline of a form while its lists are loading', () => {
   renderWithProviders(<FormLoading queries={[loading]} />);
 
+  expect(screen.getByTestId('form-skeleton')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 

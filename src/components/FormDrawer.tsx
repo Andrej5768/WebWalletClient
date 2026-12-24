@@ -7,7 +7,7 @@ interface Props {
   subtitle?: string;
   size?: number;
   onClose(): void;
-  /** The lists the form needs; while any is missing the panel shows a spinner, or why it failed with a retry. */
+  /** The lists the form needs; while any is missing the panel shows the outline of a form, or why it failed with a retry. */
   queries: LoadedQuery[];
   /** The form, or a falsy value until its lists are loaded. */
   children: ReactNode;

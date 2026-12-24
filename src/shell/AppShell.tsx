@@ -1,4 +1,4 @@
-import { ActionIcon, Avatar, Button, Drawer, Group, Skeleton, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Avatar, Button, Drawer, Group, Text, Tooltip } from '@mantine/core';
 import { useDisclosure, useLocalStorage, useMediaQuery } from '@mantine/hooks';
 import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
 import { Suspense, useEffect } from 'react';
@@ -8,6 +8,7 @@ import { DemoBanner } from '../auth/DemoBanner';
 import { useAuth } from '../auth/context';
 import { Logo } from '../components/Logo';
 import { ColorSchemeSwitch, LanguageSwitch } from '../components/PreferenceSwitches';
+import { PageSkeleton } from '../components/skeletons';
 import { usePhone } from '../lib/usePhone';
 import { AccountsWidget } from './AccountsWidget';
 import { BalanceWidget } from './BalanceWidget';
@@ -203,7 +204,7 @@ export function AppShell() {
           )}
         </header>
         <main className={classes.content}>
-          <Suspense fallback={<Skeleton height={320} radius="md" maw={1200} />}>
+          <Suspense fallback={<PageSkeleton />}>
             <Outlet />
           </Suspense>
         </main>

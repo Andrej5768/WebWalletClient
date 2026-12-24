@@ -45,7 +45,7 @@ describe('session', () => {
     renderApp('/reports');
 
     // Nothing of the app is drawn over the outline while the session is being restored
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(document.querySelector('.mantine-Loader-root')).toBeNull();
     expect(await screen.findByRole('heading', { name: 'Вхід' })).toBeInTheDocument();
     expect(document.getElementById('ww-splash')).toBeNull();
     // A signed-out browser gets the static home page next time, not the outline of the app
