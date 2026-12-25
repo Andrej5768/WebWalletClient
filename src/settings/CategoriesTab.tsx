@@ -15,7 +15,18 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ActionIcon, Badge, Button, Card, Group, Menu, SegmentedControl, Stack, Text } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Button,
+  Card,
+  Group,
+  Menu,
+  SegmentedControl,
+  Skeleton,
+  Stack,
+  Text,
+} from '@mantine/core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, EllipsisVertical, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -103,6 +114,7 @@ export function CategoriesTab() {
     <Stack gap="md" maw={900}>
       <Group justify="space-between" wrap="wrap">
         <SegmentedControl
+          aria-label={t('settings.categories.kind')}
           value={kind}
           onChange={(value) => setKind(value as Kind)}
           data={[
@@ -119,37 +131,41 @@ export function CategoriesTab() {
         {kind === 'EXPENSE' && ` ${t('settings.categories.necessityHint')}`}
       </Text>
       <ProblemAlert error={problem} />
-      <Card withBorder radius="md" p={0}>
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={onDragEnd}
-          accessibility={{
-            announcements,
-            screenReaderInstructions: { draggable: t('settings.categories.dnd.instructions') },
-          }}
-        >
-          <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
-            {items.map((category) => (
-              <CategoryRow
-                key={category.id}
-                category={category}
-                hasChildren={items.some((item) => item.parentId === category.id)}
-                onEdit={() => setEditing({ category, kind })}
-                onAddChild={() => setEditing({ kind, parentId: category.id })}
-                onArchive={() => update.mutate({ category, archived: !category.own.archived })}
-                onDelete={() =>
-                  confirmDelete({
-                    title: t('settings.categories.deleteTitle', { name: category.name }),
-                    text: t('settings.categories.deleteText'),
-                    onConfirm: () => remove.mutate(category.id),
-                  })
-                }
-              />
-            ))}
-          </SortableContext>
-        </DndContext>
-      </Card>
+      {categories.isLoading ? (
+        <Skeleton height={320} radius="md" />
+      ) : (
+        <Card withBorder radius="md" p={0}>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={onDragEnd}
+            accessibility={{
+              announcements,
+              screenReaderInstructions: { draggable: t('settings.categories.dnd.instructions') },
+            }}
+          >
+            <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+              {items.map((category) => (
+                <CategoryRow
+                  key={category.id}
+                  category={category}
+                  hasChildren={items.some((item) => item.parentId === category.id)}
+                  onEdit={() => setEditing({ category, kind })}
+                  onAddChild={() => setEditing({ kind, parentId: category.id })}
+                  onArchive={() => update.mutate({ category, archived: !category.own.archived })}
+                  onDelete={() =>
+                    confirmDelete({
+                      title: t('settings.categories.deleteTitle', { name: category.name }),
+                      text: t('settings.categories.deleteText'),
+                      onConfirm: () => remove.mutate(category.id),
+                    })
+                  }
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
+        </Card>
+      )}
       {editing && (
         <CategoryModal
           draft={editing}

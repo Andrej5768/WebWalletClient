@@ -1,6 +1,6 @@
+import { formErrors } from '../api/errors';
 import {
   debtDirection,
-  formErrors,
   initialTransactionValues,
   splitRemainder,
   swapAccounts,

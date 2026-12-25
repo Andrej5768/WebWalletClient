@@ -2,10 +2,7 @@ import { Text, TextInput, type TextInputProps } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { evaluate, isExpression } from '../lib/arithmetic';
-import { formatQuantity } from '../lib/money';
-
-// Plain spaces between the thousands: easier to edit than the non-breaking ones of the locale
-const format = (amount: number) => formatQuantity(amount, 2).replace(/[\u00a0\u202f]/g, ' ');
+import { formatEditable as format } from '../lib/money';
 
 interface Props extends Omit<TextInputProps, 'value' | 'onChange'> {
   /** The amount, or '' for none. */

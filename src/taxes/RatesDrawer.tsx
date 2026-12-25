@@ -1,10 +1,7 @@
 import {
   Anchor,
-  Center,
   Divider,
-  Drawer,
   Group,
-  Loader,
   MultiSelect,
   NumberInput,
   SegmentedControl,
@@ -31,6 +28,7 @@ import {
   type TaxSettingsRequest,
 } from './api';
 import { esvMonthly } from './model';
+import { FormDrawer } from '../components/FormDrawer';
 
 type FopGroup = '1' | '2' | '3' | '3vat';
 type NumberField =
@@ -48,28 +46,14 @@ export function RatesDrawer({ year, onClose }: { year: number; onClose(): void }
   const { t } = useTranslation();
   const settings = useTaxSettings(year);
   return (
-    <Drawer
-      opened
+    <FormDrawer
+      title={t('taxes.rates.title', { year })}
+      subtitle={t('taxes.rates.subtitle')}
       onClose={onClose}
-      position="right"
-      size={560}
-      title={
-        <Stack gap={0}>
-          <Text fw={600}>{t('taxes.rates.title', { year })}</Text>
-          <Text size="xs" c="dimmed">
-            {t('taxes.rates.subtitle')}
-          </Text>
-        </Stack>
-      }
+      queries={[settings]}
     >
-      {settings.data ? (
-        <RatesForm year={year} settings={settings.data} onClose={onClose} />
-      ) : (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
-      )}
-    </Drawer>
+      {settings.data && <RatesForm year={year} settings={settings.data} onClose={onClose} />}
+    </FormDrawer>
   );
 }
 
@@ -160,7 +144,7 @@ function RatesForm({ year, settings, onClose }: { year: number; settings: TaxSet
         decimalSeparator=","
         value={values[key]}
         onChange={(value) => set(key, typeof value === 'number' ? value : Number(value) || 0)}
-        styles={changed ? { input: { borderColor: 'var(--mantine-color-yellow-6)' } } : undefined}
+        styles={changed ? { input: { borderColor: 'var(--ww-warn-border)' } } : undefined}
       />
     );
   };

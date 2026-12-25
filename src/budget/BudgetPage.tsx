@@ -19,11 +19,12 @@ import { ProblemAlert, QueryError, UnconvertedAlert } from '../components/feedba
 import { Figure } from '../components/Figure';
 import { formatMonthTitle } from '../lib/format';
 import { formatMoney } from '../lib/money';
+import { monthKey } from '../lib/periods';
 import { assign, budgetChanged, copyPreviousMonth, useBudget } from './api';
 import { usePhone } from '../lib/usePhone';
 import { MonthList } from './MonthList';
 import { MoveMoneyModal } from './MoveMoneyModal';
-import { flatEnvelopes, monthKey, parseMonth } from './model';
+import { flatEnvelopes, parseMonth } from './model';
 import { assignMany, planRange, usePlan } from './plan';
 import { PlanTable } from './PlanTable';
 

@@ -85,7 +85,6 @@
       "capitalNow": "Капітал зараз {{amount}}",
       "capital": "Капітал",
       "projection": "Прогноз капіталу",
-      "reachedIn": "FIRE у {{year}}",
       "levels": {
         "lean": "Lean FIRE",
         "leanNote": "Скромні витрати, 70 %",

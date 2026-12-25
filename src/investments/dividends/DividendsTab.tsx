@@ -22,7 +22,7 @@ import { Figure, ShareBar } from '../../components/Figure';
 import { QueryError, UnconvertedAlert } from '../../components/feedback';
 import { formatDayShort, formatMonthTitle, formatMonthShort, formatPercent } from '../../lib/format';
 import { formatMoney } from '../../lib/money';
-import { isoDate, kyivToday } from '../../lib/periods';
+import { isoDate, kyivToday, monthKey, shiftMonth } from '../../lib/periods';
 import { useDividends, type DividendEvent } from '../api';
 import { CurrencySwitch } from '../CurrencySwitch';
 import { useDisplayCurrency } from '../useDisplayCurrency';
@@ -39,6 +39,7 @@ import {
   STATUSES,
 } from './model';
 import { PaymentsList } from './PaymentsList';
+import { chartArrival } from '../../lib/motion';
 
 /** Expected payments warned about above the calendar at most. */
 const MAX_WARNINGS = 3;
@@ -53,7 +54,7 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
   const display = useDisplayCurrency();
   const accounts = useAccounts();
   const today = useMemo(() => kyivToday(), []);
-  const currentMonth = today.format('YYYY-MM');
+  const currentMonth = monthKey(today);
   const [view, setView] = useState<'calendar' | 'list'>('calendar');
   // Null until chosen: the calendar opens on the nearest month with payments
   const [chosenMonth, setMonth] = useState<string | null>(null);
@@ -97,15 +98,15 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
       [label('FORECAST')]: totals?.forecast ?? 0,
     };
   });
-  const past = monthsFrom(dayjs(`${currentMonth}-01`).subtract(11, 'month').format('YYYY-MM'), 12);
+  const past = monthsFrom(shiftMonth(currentMonth, -11), 12);
   const received = receivedByMonth(events, past);
   const maxPayer = Math.max(0, ...data.receivedByInstrument.map((item) => item.amount));
   const expected = events.filter((event) => event.status === 'EXPECTED').slice(-MAX_WARNINGS);
   const monthEvents = ofMonth(events, month);
   const monthTotal = monthEvents.reduce((sum, event) => sum + event.grossInTarget, 0);
-  const minMonth = dayjs(from).format('YYYY-MM');
-  const maxMonth = dayjs(to).format('YYYY-MM');
-  const shift = (months: number) => setMonth(dayjs(`${month}-01`).add(months, 'month').format('YYYY-MM'));
+  const minMonth = monthKey(dayjs(from));
+  const maxMonth = monthKey(dayjs(to));
+  const shift = (months: number) => setMonth(shiftMonth(month, months));
 
   // On the account that holds it, as a coupon for a bond
   const addDividend = (event: DividendEvent) =>
@@ -129,13 +130,15 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
         <Figure
           label={t('invDividends.next12')}
-          value={money(data.next12Months)}
+          count={data.next12Months}
+          format={money}
           note={t('invDividends.next12Net', { amount: money(data.next12MonthsNet) })}
           className="income"
         />
         <Figure
           label={t('invDividends.monthly')}
-          value={money(data.monthly)}
+          count={data.monthly}
+          format={money}
           note={t('invDividends.monthlyNote')}
         />
         <Figure
@@ -151,11 +154,16 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
       </SimpleGrid>
 
       <Card withBorder radius="md" padding="lg">
-        <Text fw={600}>{t('invDividends.chart')}</Text>
+        <Text component="h2" fw={600}>
+          {t('invDividends.chart')}
+        </Text>
         <Text size="xs" c="dimmed" mb="sm">
           {t('invDividends.chartHint')}
         </Text>
         <BarChart
+          role="img"
+          barProps={chartArrival()}
+          aria-label={t('invDividends.chartHint')}
           h={240}
           data={chartData}
           dataKey="month"
@@ -250,11 +258,16 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
 
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
         <Card withBorder radius="md" padding="lg">
-          <Text fw={600}>{t('invDividends.received')}</Text>
+          <Text component="h2" fw={600}>
+            {t('invDividends.received')}
+          </Text>
           <Text size="xs" c="dimmed" mb="sm">
             {t('invDividends.receivedNet', { amount: money(data.received12Months) })}
           </Text>
           <BarChart
+            role="img"
+            barProps={chartArrival()}
+            aria-label={t('invDividends.receivedNet', { amount: money(data.received12Months) })}
             h={200}
             data={received.map((item) => ({
               month: formatMonthShort(item.month),
@@ -269,7 +282,7 @@ export function DividendsTab({ accountId }: { accountId?: number }) {
           />
         </Card>
         <Card withBorder radius="md" padding="lg">
-          <Text fw={600} mb="sm">
+          <Text component="h2" fw={600} mb="sm">
             {t('invDividends.payers')}
           </Text>
           <Stack gap="sm">

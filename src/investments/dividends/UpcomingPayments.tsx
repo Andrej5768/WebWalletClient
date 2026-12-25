@@ -20,7 +20,7 @@ export function UpcomingPayments({ accountId }: { accountId?: number }) {
 
   return (
     <Card withBorder radius="md" padding="lg">
-      <Text fw={600} mb="sm">
+      <Text component="h2" fw={600} mb="sm">
         {t('invDividends.upcoming')}
       </Text>
       {calendar.isLoading ? (

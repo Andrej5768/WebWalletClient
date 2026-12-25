@@ -2,11 +2,8 @@ import {
   Autocomplete,
   Badge,
   Button,
-  Center,
   Checkbox,
-  Drawer,
   Group,
-  Loader,
   NumberInput,
   Radio,
   SegmentedControl,
@@ -25,7 +22,7 @@ import dayjs from 'dayjs';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
-import { toProblem } from '../api/errors';
+import { formErrors, toProblem } from '../api/errors';
 import { check } from '../api/http';
 import {
   invalidateLedger,
@@ -46,7 +43,6 @@ import { formatDayShort } from '../lib/format';
 import { formatMoney } from '../lib/money';
 import { isoDate, kyivToday } from '../lib/periods';
 import { locale } from '../i18n';
-import { formErrors } from '../transactions/form';
 import {
   requestOf,
   useRecurringPayments,
@@ -57,6 +53,7 @@ import {
 import classes from './recurring.module.css';
 import { alignedStart, endDateForCount, nextDates, perMonth, scheduleText } from './schedule';
 import { selectableAccounts } from '../lib/accounts';
+import { FormDrawer } from '../components/FormDrawer';
 
 const FREQUENCIES: Frequency[] = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
 const TOLERANCES = [0, 10, 25];
@@ -90,17 +87,14 @@ export function RecurringDrawer({
         ? t('recurring.form.newTitle')
         : t('recurring.form.editTitle');
   return (
-    <Drawer opened onClose={onClose} position="right" size={560} title={<Text fw={600}>{title}</Text>}>
-      {!ready ? (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
-      ) : view === 'list' ? (
-        <RecurringList payments={recurring.data} onView={onView} />
-      ) : (
-        <RecurringForm key={String(view)} recurring={editing ?? null} onDone={() => onView('list')} />
-      )}
-    </Drawer>
+    <FormDrawer title={title} onClose={onClose} queries={[recurring, accounts]}>
+      {ready &&
+        (view === 'list' ? (
+          <RecurringList payments={recurring.data} onView={onView} />
+        ) : (
+          <RecurringForm key={String(view)} recurring={editing ?? null} onDone={() => onView('list')} />
+        ))}
+    </FormDrawer>
   );
 }
 

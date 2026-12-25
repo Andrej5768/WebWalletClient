@@ -4,11 +4,8 @@ import {
   Anchor,
   Autocomplete,
   Button,
-  Center,
   Collapse,
-  Drawer,
   Group,
-  Loader,
   SegmentedControl,
   Select,
   SimpleGrid,
@@ -25,7 +22,7 @@ import { ArrowLeftRight, Info, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
-import { toProblem } from '../api/errors';
+import { formErrors, toProblem } from '../api/errors';
 import { check } from '../api/http';
 import {
   invalidateLedger,
@@ -44,15 +41,13 @@ import { MoneyInput } from '../components/MoneyInput';
 import { categorySelectData } from '../lib/categories';
 import { currencyOptions } from '../lib/currencies';
 import { selectableAccounts } from '../lib/accounts';
-import { formatMoney } from '../lib/money';
+import { formatMoney, toNumber } from '../lib/money';
 import {
   categorized,
-  formErrors,
   initialTransactionValues,
   splitRemainder,
   swapAccounts,
   switchType,
-  toNumber,
   toTransactionBody,
   type FormType,
   type TransactionValues,
@@ -62,19 +57,20 @@ import type { Transaction } from './model';
 import { FopIncomeSwitch } from '../taxes/FopIncomeSwitch';
 import { SplitEditor } from './SplitEditor';
 import { useSplitTransfer } from './transferPairs';
+import { FormDrawer } from '../components/FormDrawer';
 
-/** Fields the form renders; a backend error on any other field is shown in the alert. */
+/**
+ * Fields whose inputs show a backend error themselves; an error on any other field is shown in the alert. The payee
+ * and the tags are not here: their inputs are bound to other names than the request fields.
+ */
 const FORM_FIELDS = [
-  'type',
   'amount',
   'date',
   'accountId',
   'toAccountId',
   'toAmount',
-  'payeeName',
   'categoryId',
   'splits',
-  'tagIds',
   'comment',
   'originalAmount',
   'originalCurrency',
@@ -95,25 +91,14 @@ export function TransactionDrawer(props: Props) {
   const tags = useTags();
   const ready = accounts.isSuccess && tags.isSuccess;
   return (
-    <Drawer
-      opened
-      onClose={props.onClose}
-      position="right"
+    <FormDrawer
+      title={t(props.transaction ? 'transactions.form.editTitle' : 'transactions.form.newTitle')}
       size={520}
-      title={
-        <Text fw={600}>
-          {t(props.transaction ? 'transactions.form.editTitle' : 'transactions.form.newTitle')}
-        </Text>
-      }
+      onClose={props.onClose}
+      queries={[accounts, tags]}
     >
-      {ready ? (
-        <TransactionForm {...props} />
-      ) : (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
-      )}
-    </Drawer>
+      {ready && <TransactionForm {...props} />}
+    </FormDrawer>
   );
 }
 

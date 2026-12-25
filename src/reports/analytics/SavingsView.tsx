@@ -10,6 +10,7 @@ import { formatMoney } from '../../lib/money';
 import { useNeedsWants, useSavings } from './api';
 import classes from './analytics.module.css';
 import { lastCompleteMonth, monthPeriod } from './model';
+import { chartArrival } from '../../lib/motion';
 
 export function SavingsView() {
   const { t } = useTranslation();
@@ -55,6 +56,11 @@ export function SavingsView() {
           {t('analytics.savings.chartHint')}
         </Text>
         <CompositeChart
+          role="img"
+          barProps={chartArrival()}
+          lineProps={chartArrival()}
+          areaProps={chartArrival()}
+          aria-label={t('analytics.savings.chartHint')}
           h={260}
           data={data.months.map((month) => ({
             month: formatMonthShort(month.month),
@@ -63,11 +69,11 @@ export function SavingsView() {
           }))}
           dataKey="month"
           series={[
-            { name: saved, color: 'green.5', type: 'bar' },
-            { name: cumulative, color: 'blue.7', type: 'line' },
+            { name: saved, color: 'var(--ww-income)', type: 'bar' },
+            { name: cumulative, color: 'var(--ww-chart-main)', type: 'line' },
           ]}
           withLegend
-          referenceLines={[{ y: 0, color: 'gray.5' }]}
+          referenceLines={[{ y: 0, color: 'var(--ww-chart-muted)' }]}
           valueFormatter={(value) => money(value)}
           yAxisProps={moneyAxis}
           gridAxis="y"
@@ -79,6 +85,9 @@ export function SavingsView() {
           {t('analytics.savings.rateChart')}
         </Text>
         <LineChart
+          role="img"
+          lineProps={chartArrival()}
+          aria-label={t('analytics.savings.rateChart')}
           h={180}
           data={data.months.map((month) => ({
             month: formatMonthShort(month.month),
@@ -87,7 +96,11 @@ export function SavingsView() {
           dataKey="month"
           series={[{ name: rate, color: 'teal.6' }]}
           referenceLines={[
-            { y: data.target * 100, color: 'gray.6', label: t('analytics.savings.target', { target }) },
+            {
+              y: data.target * 100,
+              color: 'var(--ww-chart-muted)',
+              label: t('analytics.savings.target', { target }),
+            },
           ]}
           valueFormatter={(value) => `${value}%`}
           connectNulls={false}
@@ -109,7 +122,7 @@ const PART_COLORS = {
   needs: 'var(--mantine-color-blue-6)',
   wants: 'var(--mantine-color-orange-5)',
   savings: 'var(--mantine-color-green-6)',
-  unclassified: 'var(--mantine-color-gray-4)',
+  unclassified: 'var(--ww-chart-muted)',
 } as const;
 
 function RuleCard({
@@ -129,7 +142,7 @@ function RuleCard({
   }));
   return (
     <Card withBorder radius="md" padding="lg">
-      <Title order={3} size="h5">
+      <Title order={2} size="h5">
         {t('analytics.savings.rule', { month: formatMonthShort(month) })}
       </Title>
       <Text size="xs" c="dimmed" mb="sm">
@@ -200,7 +213,7 @@ function DestinationsCard({ month, currency }: { month: Schemas['MonthSavings'];
   const stayed = month.net - moved;
   return (
     <Card withBorder radius="md" padding="lg">
-      <Title order={3} size="h5">
+      <Title order={2} size="h5">
         {t('analytics.savings.destinations')}
       </Title>
       <Text size="xs" c="dimmed" mb="sm">

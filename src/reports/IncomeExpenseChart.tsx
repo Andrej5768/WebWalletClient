@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { moneyAxis } from '../components/chartAxis';
 import { formatMonthShort } from '../lib/format';
 import { formatMoney } from '../lib/money';
+import { chartArrival } from '../lib/motion';
 
 /** Income and expense bars by month, as on the dashboard and in the reports. */
 export function IncomeExpenseChart({
@@ -17,6 +18,9 @@ export function IncomeExpenseChart({
   const { t } = useTranslation();
   return (
     <BarChart
+      role="img"
+      barProps={chartArrival()}
+      aria-label={`${t('reports.income')} / ${t('reports.expense')}`}
       h={height}
       data={months.map((item) => ({
         month: formatMonthShort(item.month),
@@ -25,8 +29,8 @@ export function IncomeExpenseChart({
       }))}
       dataKey="month"
       series={[
-        { name: t('reports.income'), color: 'green.6' },
-        { name: t('reports.expense'), color: 'red.6' },
+        { name: t('reports.income'), color: 'var(--ww-income)' },
+        { name: t('reports.expense'), color: 'var(--ww-expense)' },
       ]}
       withLegend
       valueFormatter={(value) => formatMoney(value, currency)}

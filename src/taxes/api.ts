@@ -13,7 +13,6 @@ export type FopIncome = Schemas['FopIncome'];
 export type InvestmentTaxReport = Schemas['InvestmentTaxReport'];
 export type DividendTax = Schemas['DividendTax'];
 export type SaleTax = Schemas['SaleTax'];
-export type TransactionTax = Schemas['TransactionTaxResponse'];
 export type IncomeReason = FopIncome['reason'];
 
 /** Keys under the `taxes` prefix, refreshed together after a change of money or of the settings. */

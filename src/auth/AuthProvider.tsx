@@ -35,9 +35,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const statusRef = useRef(status);
   useEffect(() => {
     statusRef.current = status;
-    // /boot.js hides the static home page of index.html for a browser that has signed in
+    if (status === 'loading') return;
+    // The app has started: the outline that index.html showed meanwhile has done its job
+    document.getElementById('ww-splash')?.remove();
+    // /boot.js shows that outline next time, in place of the static home page, to a browser that was signed in
     try {
       if (status === 'signedIn') localStorage.setItem('ww-returning', '1');
+      else localStorage.removeItem('ww-returning');
     } catch {
       // Storage can be unavailable (private mode)
     }

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Schemas } from '../api/client';
-import { kyivToday, periodOf } from '../lib/periods';
+import { kyivToday, monthKey, periodOf } from '../lib/periods';
 import { useIncomeExpense } from '../reports/api';
 
 /** Fewer complete months than this make the averages a rough guess; the screens say so. */
@@ -22,7 +22,7 @@ export interface Averages {
  */
 export function averagesOf(
   months: Schemas['MonthIncomeExpense'][],
-  currentMonth: string = kyivToday().format('YYYY-MM'),
+  currentMonth: string = monthKey(kyivToday()),
 ): Averages {
   const complete = months.filter((month) => month.month < currentMonth);
   const first = complete.findIndex((month) => month.income !== 0 || month.expense !== 0);

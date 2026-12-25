@@ -65,7 +65,9 @@ export function FymTab() {
       <Card withBorder radius="md" padding="lg">
         <Stack gap="sm">
           <ShortHistory months={averages.months} />
-          <Text fw={600}>{t('goals.fym.liquidTitle')}</Text>
+          <Text component="h2" fw={600}>
+            {t('goals.fym.liquidTitle')}
+          </Text>
           {list.map((account) => (
             <Group key={account.id} justify="space-between" wrap="nowrap">
               <Checkbox
@@ -89,7 +91,9 @@ export function FymTab() {
       <Card withBorder radius="md" padding="lg">
         <Stack gap="lg">
           <Stack gap={2}>
-            <Text fw={600}>{t('goals.fym.title')}</Text>
+            <Text component="h2" fw={600}>
+              {t('goals.fym.title')}
+            </Text>
             <Text size="sm" c="dimmed">
               {t('goals.fym.subtitle')}
             </Text>

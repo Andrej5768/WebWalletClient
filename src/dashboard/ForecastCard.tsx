@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useCategoriesById } from '../api/queries';
 import { CategoryIcon } from '../components/CategoryIcon';
+import { QueryError } from '../components/feedback';
 import { MoneyInput } from '../components/MoneyInput';
 import { locale } from '../i18n';
 import { formatDayShort } from '../lib/format';
@@ -29,10 +30,14 @@ export function ForecastCard() {
   return (
     <Card withBorder radius="md" padding="lg">
       <Group justify="space-between" mb="md">
-        <Text fw={600}>{t('dashboard.forecast.title')}</Text>
+        <Text component="h2" fw={600}>
+          {t('dashboard.forecast.title')}
+        </Text>
         <MinimumEditor value={minimum} currency={forecast.data?.currency ?? 'UAH'} onChange={changeMinimum} />
       </Group>
-      {forecast.isLoading || !forecast.data ? (
+      {forecast.isError ? (
+        <QueryError error={forecast.error} onRetry={() => void forecast.refetch()} />
+      ) : forecast.isLoading || !forecast.data ? (
         <Skeleton height={260} />
       ) : (
         <div className={classes.forecast}>

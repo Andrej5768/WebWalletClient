@@ -35,6 +35,32 @@ describe('session', () => {
     expect(await screen.findByRole('heading', { name: 'Огляд' })).toBeInTheDocument();
   });
 
+  it('takes away the outline of index.html once the session is known', async () => {
+    const splash = document.createElement('div');
+    splash.id = 'ww-splash';
+    document.body.append(splash);
+    document.documentElement.classList.add('ww-returning');
+    localStorage.setItem('ww-returning', '1');
+    mockApi(signedOut);
+    renderApp('/reports');
+
+    // Nothing of the app is drawn over the outline while the session is being restored
+    expect(document.querySelector('.mantine-Loader-root')).toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Вхід' })).toBeInTheDocument();
+    expect(document.getElementById('ww-splash')).toBeNull();
+    // A signed-out browser gets the static home page next time, not the outline of the app
+    expect(localStorage.getItem('ww-returning')).toBeNull();
+    document.documentElement.classList.remove('ww-returning');
+  });
+
+  it('remembers a signed-in browser for the outline of index.html', async () => {
+    mockApi(signedInApi);
+    renderApp('/');
+
+    expect(await screen.findByRole('heading', { name: 'Огляд' })).toBeInTheDocument();
+    expect(localStorage.getItem('ww-returning')).toBe('1');
+  });
+
   it('signs out and forgets the financial inputs kept in the browser', async () => {
     localStorage.setItem('ww-fire', '{"withdrawalRate":5}');
     localStorage.setItem('ww-forecast-minimum', '50000');

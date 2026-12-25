@@ -2,6 +2,7 @@ import { Alert, Button, Group, Text } from '@mantine/core';
 import { CircleAlert, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { problemMessage, toProblem } from '../api/errors';
+import { FormSkeleton } from './skeletons';
 
 /** Shows why a query failed, with a retry; renders nothing while the query is fine. */
 export function QueryError({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
@@ -19,6 +20,23 @@ export function QueryError({ error, onRetry }: { error: unknown; onRetry?: () =>
       </Group>
     </Alert>
   );
+}
+
+/** The part of a query a loading panel looks at. */
+export interface LoadedQuery {
+  isError: boolean;
+  error: unknown;
+  refetch: () => unknown;
+}
+
+/** What a panel shows until the lists its form needs are loaded: its outline, or why they failed with a retry. */
+export function FormLoading({ queries }: { queries: LoadedQuery[] }) {
+  const failed = queries.filter((query) => query.isError);
+  const first = failed[0];
+  if (!first) {
+    return <FormSkeleton />;
+  }
+  return <QueryError error={first.error} onRetry={() => failed.forEach((query) => void query.refetch())} />;
 }
 
 /**

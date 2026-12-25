@@ -1,5 +1,4 @@
-import { fieldErrors, type ApiProblem } from '../api/errors';
-import { roundTo } from '../lib/money';
+import { roundTo, toNumber } from '../lib/money';
 import { isoDate, kyivToday } from '../lib/periods';
 import { isSplit, singleCategoryId, type Transaction, type TransactionRequest } from './model';
 
@@ -39,8 +38,6 @@ export interface TransactionValues {
   /** A balance correction: no category, left out of the reports. Set by the Monobank difference, kept on edit. */
   adjustment: boolean;
 }
-
-export const toNumber = (value: number | string): number => (value === '' ? 0 : Number(value));
 
 const emptySplit = (): SplitValue => ({ categoryId: null, amount: '', comment: '' });
 
@@ -188,9 +185,4 @@ export function toTransactionBody(
     originalCurrency: values.originalAmount === '' ? undefined : (values.originalCurrency ?? undefined),
     adjustment: values.adjustment || undefined,
   };
-}
-
-/** Form errors from the backend's field errors; `splits[1].amount` becomes `splits.1.amount`. */
-export function formErrors(problem: ApiProblem): Record<string, string> {
-  return fieldErrors(problem, (field) => field.replace(/\[(\d+)]/g, '.$1'));
 }

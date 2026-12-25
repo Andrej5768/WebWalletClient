@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
+import { Badge, Button, Card, Group, Modal, Skeleton, Stack, Text, TextInput } from '@mantine/core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -7,7 +7,7 @@ import { api, type Schemas } from '../api/client';
 import { check } from '../api/http';
 import { invalidateLedger, useTags } from '../api/queries';
 import { confirmDelete } from '../components/confirm';
-import { ProblemAlert } from '../components/feedback';
+import { ProblemAlert, QueryError } from '../components/feedback';
 import { FormFooter } from '../components/FormFooter';
 import { mantineColor, type PaletteColor } from '../lib/palette';
 import { ColorSwatches } from './ColorSwatches';
@@ -29,31 +29,36 @@ export function TagsTab() {
           {t('settings.tags.add')}
         </Button>
       </Group>
-      <Card withBorder radius="md" padding="lg">
-        {(tags.data ?? []).length === 0 ? (
-          <Text c="dimmed" ta="center">
-            {t('settings.tags.empty')}
-          </Text>
-        ) : (
-          <Group gap="sm">
-            {(tags.data ?? []).map((tag) => (
-              <Badge
-                key={tag.id}
-                component="button"
-                type="button"
-                size="lg"
-                radius="xl"
-                variant="light"
-                color={mantineColor(tag.color)}
-                style={{ cursor: 'pointer', textTransform: 'none' }}
-                onClick={() => setEditing(tag)}
-              >
-                #{tag.name}
-              </Badge>
-            ))}
-          </Group>
-        )}
-      </Card>
+      <QueryError error={tags.error} onRetry={() => void tags.refetch()} />
+      {tags.isLoading ? (
+        <Skeleton height={96} radius="md" />
+      ) : (
+        <Card withBorder radius="md" padding="lg">
+          {tags.isSuccess && tags.data.length === 0 ? (
+            <Text c="dimmed" ta="center">
+              {t('settings.tags.empty')}
+            </Text>
+          ) : (
+            <Group gap="sm">
+              {(tags.data ?? []).map((tag) => (
+                <Badge
+                  key={tag.id}
+                  component="button"
+                  type="button"
+                  size="lg"
+                  radius="xl"
+                  variant="light"
+                  color={mantineColor(tag.color)}
+                  style={{ cursor: 'pointer', textTransform: 'none' }}
+                  onClick={() => setEditing(tag)}
+                >
+                  #{tag.name}
+                </Badge>
+              ))}
+            </Group>
+          )}
+        </Card>
+      )}
       {editing !== undefined && <TagModal tag={editing} onClose={() => setEditing(undefined)} />}
     </Stack>
   );

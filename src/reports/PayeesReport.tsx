@@ -25,48 +25,50 @@ export function PayeesReport({ period }: { period: Period }) {
             {t('reports.empty')}
           </Text>
         ) : (
-          <Table highlightOnHover verticalSpacing="sm">
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th w={48}>#</Table.Th>
-                <Table.Th>{t('transactions.filters.payee')}</Table.Th>
-                <Table.Th ta="right">{t('reports.operations')}</Table.Th>
-                <Table.Th w={220} />
-                <Table.Th ta="right">{t('reports.expense')}</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {payees.map((payee, index) => (
-                <Table.Tr key={payee.payeeId ?? payee.name}>
-                  <Table.Td c="dimmed" className="num">
-                    {index + 1}
-                  </Table.Td>
-                  <Table.Td>
-                    <Text
-                      size="sm"
-                      fw={500}
-                      component="span"
-                      style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}
-                    >
-                      <Avatar size={24} radius="xl" color="gray">
-                        {(payee.name ?? '?').charAt(0).toUpperCase()}
-                      </Avatar>
-                      {payee.name}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td ta="right" className="num" c="dimmed">
-                    {payee.transactions}
-                  </Table.Td>
-                  <Table.Td>
-                    <ShareBar share={top ? (payee.amount ?? 0) / top : 0} />
-                  </Table.Td>
-                  <Table.Td ta="right" className="num" fw={500}>
-                    {formatMoney(payee.amount ?? 0, currency)}
-                  </Table.Td>
+          <Table.ScrollContainer minWidth={520}>
+            <Table highlightOnHover verticalSpacing="sm">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th w={48}>#</Table.Th>
+                  <Table.Th>{t('transactions.filters.payee')}</Table.Th>
+                  <Table.Th ta="right">{t('reports.operations')}</Table.Th>
+                  <Table.Th w={220} />
+                  <Table.Th ta="right">{t('reports.expense')}</Table.Th>
                 </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+              </Table.Thead>
+              <Table.Tbody>
+                {payees.map((payee, index) => (
+                  <Table.Tr key={payee.payeeId ?? payee.name}>
+                    <Table.Td c="dimmed" className="num">
+                      {index + 1}
+                    </Table.Td>
+                    <Table.Td>
+                      <Text
+                        size="sm"
+                        fw={500}
+                        component="span"
+                        style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}
+                      >
+                        <Avatar size={24} radius="xl" color="gray">
+                          {(payee.name ?? '?').charAt(0).toUpperCase()}
+                        </Avatar>
+                        {payee.name}
+                      </Text>
+                    </Table.Td>
+                    <Table.Td ta="right" className="num" c="dimmed">
+                      {payee.transactions}
+                    </Table.Td>
+                    <Table.Td>
+                      <ShareBar share={top ? (payee.amount ?? 0) / top : 0} />
+                    </Table.Td>
+                    <Table.Td ta="right" className="num" fw={500}>
+                      {formatMoney(payee.amount ?? 0, currency)}
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
         )}
       </Card>
     </Stack>

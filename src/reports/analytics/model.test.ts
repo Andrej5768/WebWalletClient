@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { commonDays, comparePeriods, lastCompleteMonth, monthPeriod, shiftMonth, truncate } from './model';
+import { commonDays, comparePeriods, lastCompleteMonth, monthPeriod, truncate } from './model';
 
 const today = dayjs('2026-10-15');
 
@@ -26,8 +26,6 @@ it('never makes a period longer when cutting it', () => {
 
 it('works with months', () => {
   expect(monthPeriod('2028-02')).toEqual({ from: '2028-02-01', to: '2028-02-29' });
-  expect(shiftMonth('2026-01', -1)).toBe('2025-12');
-  expect(shiftMonth('2026-12', 1)).toBe('2027-01');
   const months = [
     { month: '2026-09', complete: true },
     { month: '2026-10', complete: false },

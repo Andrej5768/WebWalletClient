@@ -145,7 +145,13 @@ export function AccountsPage() {
         </Group>
       </Group>
 
-      <QueryError error={accounts.error ?? summary.error} onRetry={() => void accounts.refetch()} />
+      <QueryError
+        error={accounts.error ?? summary.error}
+        onRetry={() => {
+          void accounts.refetch();
+          void summary.refetch();
+        }}
+      />
       {monobank.data?.lastError && (
         <Alert
           color="yellow"
@@ -173,12 +179,14 @@ export function AccountsPage() {
         />
         <Figure
           label={t('accounts.creditDebt')}
-          value={formatMoney(-creditDebt.total, currency)}
+          amount={-creditDebt.total}
+          currency={currency}
           note={creditDebt.incomplete ? t('accounts.withoutRate') : undefined}
         />
         <Figure
           label={t('accounts.peopleDebt')}
-          value={formatMoney(-peopleDebt.total, currency)}
+          amount={-peopleDebt.total}
+          currency={currency}
           note={
             peopleDebt.incomplete
               ? t('accounts.withoutRate')

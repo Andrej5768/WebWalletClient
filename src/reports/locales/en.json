@@ -33,7 +33,6 @@
     "trends": {
       "title": "Spending by category",
       "hint": "Hover a month for the amounts; click to pin them on the right",
-      "pinned": "{{month}}",
       "sideHint": "Change against the average",
       "visibleTotal": "Total (visible)",
       "unpin": "Unpin",

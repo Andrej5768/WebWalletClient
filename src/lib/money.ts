@@ -25,17 +25,6 @@ export function formatMoney(amount: number, currency: string, options: MoneyForm
   }).format(withoutNegativeZero(amount, decimals));
 }
 
-/** "150 тис. ₴" / "₴150K": a short amount for chart axes and tight spaces. */
-export function formatMoneyCompact(amount: number, currency: string): string {
-  return new Intl.NumberFormat(locale(), {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'narrowSymbol',
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(withoutNegativeZero(amount, 1));
-}
-
 /** "150 тис." / "150K": a short number for chart axes. */
 export function formatCompact(value: number): string {
   return new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(
@@ -49,6 +38,17 @@ export function formatQuantity(quantity: number, maxDecimals = 4): string {
     withoutNegativeZero(quantity, maxDecimals),
   );
 }
+
+/**
+ * An amount as the user edits it, with plain spaces between the thousands: easier to edit than the non-breaking ones
+ * of the locale.
+ */
+export function formatEditable(amount: number): string {
+  return formatQuantity(amount, 2).replace(/[\u00a0\u202f]/g, ' ');
+}
+
+/** The number of a numeric form field; an empty field counts as zero. */
+export const toNumber = (value: number | string): number => (value === '' ? 0 : Number(value));
 
 /** "₴", "$", "€": the narrow symbol of a currency in the UI language. */
 export function currencySymbol(currency: string): string {

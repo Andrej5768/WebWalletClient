@@ -10,6 +10,7 @@ import {
   SegmentedControl,
   Select,
   Stack,
+  Skeleton,
   Table,
   Text,
   TextInput,
@@ -79,62 +80,68 @@ export function RulesTab() {
         </Button>
       </Group>
       <QueryError error={rules.error} onRetry={() => void rules.refetch()} />
-      <Card withBorder radius="md" p={0}>
-        <Table verticalSpacing="sm" highlightOnHover>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t('settings.rules.condition')}</Table.Th>
-              <Table.Th>{t('transactions.form.category')}</Table.Th>
-              <Table.Th w={120} />
-              <Table.Th w={48} />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {(rules.data ?? []).map((rule) => {
-              const category = byId.get(rule.categoryId!);
-              return (
-                <Table.Tr key={rule.id}>
-                  <Table.Td>{condition(rule)}</Table.Td>
-                  <Table.Td>
-                    <Group gap="xs" wrap="nowrap">
-                      <CategoryIcon icon={category?.icon} color={category?.color} size={24} />
-                      <Text size="sm">{category?.path}</Text>
-                    </Group>
-                  </Table.Td>
-                  <Table.Td>
-                    {rule.learned && (
-                      <Badge variant="light" color="gray" size="sm">
-                        {t('settings.rules.learned')}
-                      </Badge>
-                    )}
-                  </Table.Td>
-                  <Table.Td>
-                    <ActionIcon
-                      variant="subtle"
-                      color="red"
-                      aria-label={t('settings.rules.delete')}
-                      onClick={() =>
-                        confirmDelete({
-                          title: t('settings.rules.deleteTitle'),
-                          text: condition(rule),
-                          onConfirm: () => remove.mutate(rule.id!),
-                        })
-                      }
-                    >
-                      <Trash2 size={14} />
-                    </ActionIcon>
-                  </Table.Td>
+      {rules.isLoading ? (
+        <Skeleton height={320} radius="md" />
+      ) : (
+        <Card withBorder radius="md" p={0}>
+          <Table.ScrollContainer minWidth={520}>
+            <Table verticalSpacing="sm" highlightOnHover>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>{t('settings.rules.condition')}</Table.Th>
+                  <Table.Th>{t('transactions.form.category')}</Table.Th>
+                  <Table.Th w={120} />
+                  <Table.Th w={48} />
                 </Table.Tr>
-              );
-            })}
-          </Table.Tbody>
-        </Table>
-        {rules.isSuccess && rules.data.length === 0 && (
-          <Text c="dimmed" ta="center" py="xl">
-            {t('settings.rules.empty')}
-          </Text>
-        )}
-      </Card>
+              </Table.Thead>
+              <Table.Tbody>
+                {(rules.data ?? []).map((rule) => {
+                  const category = byId.get(rule.categoryId!);
+                  return (
+                    <Table.Tr key={rule.id}>
+                      <Table.Td>{condition(rule)}</Table.Td>
+                      <Table.Td>
+                        <Group gap="xs" wrap="nowrap">
+                          <CategoryIcon icon={category?.icon} color={category?.color} size={24} />
+                          <Text size="sm">{category?.path}</Text>
+                        </Group>
+                      </Table.Td>
+                      <Table.Td>
+                        {rule.learned && (
+                          <Badge variant="light" color="gray" size="sm">
+                            {t('settings.rules.learned')}
+                          </Badge>
+                        )}
+                      </Table.Td>
+                      <Table.Td>
+                        <ActionIcon
+                          variant="subtle"
+                          color="red"
+                          aria-label={t('settings.rules.delete')}
+                          onClick={() =>
+                            confirmDelete({
+                              title: t('settings.rules.deleteTitle'),
+                              text: condition(rule),
+                              onConfirm: () => remove.mutate(rule.id!),
+                            })
+                          }
+                        >
+                          <Trash2 size={14} />
+                        </ActionIcon>
+                      </Table.Td>
+                    </Table.Tr>
+                  );
+                })}
+              </Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+          {rules.isSuccess && rules.data.length === 0 && (
+            <Text c="dimmed" ta="center" py="xl">
+              {t('settings.rules.empty')}
+            </Text>
+          )}
+        </Card>
+      )}
       {creating && <RuleModal onClose={() => setCreating(false)} />}
     </Stack>
   );
@@ -169,6 +176,7 @@ function RuleModal({ onClose }: { onClose(): void }) {
     <Modal opened onClose={onClose} title={<Text fw={600}>{t('settings.rules.newTitle')}</Text>}>
       <Stack gap="md">
         <SegmentedControl
+          aria-label={t('settings.rules.condition')}
           value={type}
           onChange={(next) => {
             setType(next as typeof type);

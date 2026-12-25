@@ -29,6 +29,11 @@ export function fieldErrors(
   return Object.fromEntries((problem.errors ?? []).map(({ field, message }) => [path(field), message]));
 }
 
+/** Field errors for a Mantine form, where an item of a list is a path: `splits[1].amount` becomes `splits.1.amount`. */
+export function formErrors(problem: ApiProblem): Record<string, string> {
+  return fieldErrors(problem, (field) => field.replace(/\[(\d+)]/g, '.$1'));
+}
+
 export function problemMessage(problem: ApiProblem): string {
   return problem.detail ?? problem.title ?? i18n.t('errors.unexpected');
 }

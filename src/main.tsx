@@ -6,12 +6,15 @@ import '@mantine/charts/styles.css';
 import '@mantine/dates/styles.css';
 import '@mantine/notifications/styles.css';
 import './theme/global.css';
-import './i18n';
+import { ready } from './i18n';
 import './app/dates';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+
+// The strings of the language come first: without them the first paint would be keys
+await ready;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

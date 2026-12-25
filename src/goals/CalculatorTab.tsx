@@ -23,6 +23,7 @@ import { kyivToday } from '../lib/periods';
 import { loadStored, store } from '../lib/storage';
 import { compound, type Capitalization, type CompoundInput } from './fire';
 import classes from './goals.module.css';
+import { chartArrival } from '../lib/motion';
 
 const STORAGE_KEY = 'ww-compound';
 const CAPITALIZATIONS: Capitalization[] = ['MONTHLY', 'QUARTERLY', 'YEARLY'];
@@ -131,7 +132,9 @@ export function CalculatorTab() {
     <div className={classes.two}>
       <Card withBorder radius="md" padding="lg">
         <Stack gap="md">
-          <Text fw={600}>{t('goals.calc.parameters')}</Text>
+          <Text component="h2" fw={600}>
+            {t('goals.calc.parameters')}
+          </Text>
           <MoneyInput
             label={t('goals.calc.initial')}
             currency={currency}
@@ -205,16 +208,29 @@ export function CalculatorTab() {
 
       <Stack gap="md">
         <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md">
-          <Figure label={t('goals.calc.final')} value={money(result.balance)} />
-          <Figure label={contributed} value={money(result.contributed)} />
-          <Figure label={t('goals.calc.interestTotal')} value={money(result.interest)} className="income" />
-          <Figure label={t('goals.calc.realFinal')} value={money(result.realBalance)} className="muted" />
+          <Figure label={t('goals.calc.final')} count={result.balance} format={money} />
+          <Figure label={contributed} count={result.contributed} format={money} />
+          <Figure
+            label={t('goals.calc.interestTotal')}
+            count={result.interest}
+            format={money}
+            className="income"
+          />
+          <Figure
+            label={t('goals.calc.realFinal')}
+            count={result.realBalance}
+            format={money}
+            className="muted"
+          />
         </SimpleGrid>
         <Card withBorder radius="md" padding="lg">
-          <Text fw={600} mb="sm">
+          <Text component="h2" fw={600} mb="sm">
             {t('goals.calc.byYear')}
           </Text>
           <BarChart
+            role="img"
+            barProps={chartArrival()}
+            aria-label={t('goals.calc.byYear')}
             h={240}
             type="stacked"
             data={result.rows.map((row) => ({

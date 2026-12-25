@@ -33,13 +33,17 @@
   --ww-border-strong: #d4d4d8;
   --ww-text: #18181b;
   --ww-muted: #52525b;
-  --ww-faint: #71717a;
+  --ww-faint: #696972;
   --ww-income: #15803d;
   --ww-expense: #c62828;
   --ww-warn-bg: #fff9ec;
   --ww-warn-border: #eea94a;
   --ww-warn-text: #7a4e0e;
   --ww-accent-text: #0d52a8;
+  /* Lines of a chart that are neither income nor expense: the main one, the second one, a reference */
+  --ww-chart-main: #0d52a8;
+  --ww-chart-net: #3f3f46;
+  --ww-chart-muted: #71717a;
 }
 
 :root[data-mantine-color-scheme='dark'] {
@@ -49,14 +53,17 @@
   --ww-border: #45484a;
   --ww-border-strong: #5a5d60;
   --ww-text: #e6e6e6;
-  --ww-muted: #ababab;
-  --ww-faint: #959595;
+  --ww-muted: #b4b4b4;
+  --ww-faint: #aaaaaa;
   --ww-income: #6cc48a;
-  --ww-expense: #f0716b;
+  --ww-expense: #f5938d;
   --ww-warn-bg: #3d3324;
   --ww-warn-border: #eea94a;
   --ww-warn-text: #f2c27d;
   --ww-accent-text: #7aaef2;
+  --ww-chart-main: #7aaef2;
+  --ww-chart-net: #d4d4d4;
+  --ww-chart-muted: #9d9d9d;
 }
 
 body {
@@ -98,5 +105,37 @@ body {
 
   .mantine-Tabs-tab {
     flex: none;
+    min-height: 44px;
+  }
+
+  /* A finger needs 44 px: small controls grow on a phone, and text links get the area around them. */
+  .mantine-ActionIcon-root {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mantine-Button-root {
+    min-height: 44px;
+  }
+
+  .mantine-SegmentedControl-label {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+
+  .mantine-Pagination-control {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .mantine-Anchor-root {
+    position: relative;
+  }
+
+  .mantine-Anchor-root::after {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
   }
 }

@@ -1,33 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import goalsEn from '../goals/locales/en.json';
-import goalsUk from '../goals/locales/uk.json';
-import importsEn from '../imports/locales/en.json';
-import importsUk from '../imports/locales/uk.json';
-import investmentsEn from '../investments/locales/en.json';
-import investmentsUk from '../investments/locales/uk.json';
-import invOverviewEn from '../investments/overview/locales/en.json';
-import invOverviewUk from '../investments/overview/locales/uk.json';
-import invPositionsEn from '../investments/positions/locales/en.json';
-import invPositionsUk from '../investments/positions/locales/uk.json';
-import invDividendsEn from '../investments/dividends/locales/en.json';
-import invDividendsUk from '../investments/dividends/locales/uk.json';
-import invInstrumentEn from '../investments/instrument/locales/en.json';
-import invInstrumentUk from '../investments/instrument/locales/uk.json';
-import invOperationsEn from '../investments/operations/locales/en.json';
-import invOperationsUk from '../investments/operations/locales/uk.json';
-import landingEn from '../landing/locales/en.json';
-import landingUk from '../landing/locales/uk.json';
-import recurringEn from '../recurring/locales/en.json';
-import recurringUk from '../recurring/locales/uk.json';
-import reportsEn from '../reports/locales/en.json';
-import reportsUk from '../reports/locales/uk.json';
-import settingsEn from '../settings/locales/en.json';
-import taxesEn from '../taxes/locales/en.json';
-import taxesUk from '../taxes/locales/uk.json';
-import settingsUk from '../settings/locales/uk.json';
-import en from './en.json';
-import uk from './uk.json';
 
 type Language = 'uk' | 'en';
 
@@ -45,50 +17,34 @@ function initialLanguage(): Language {
   return browser.some((language) => language?.toLowerCase().startsWith('uk')) ? 'uk' : 'en';
 }
 
+const bundles: Record<Language, () => Promise<{ default: Record<string, unknown> }>> = {
+  uk: () => import('./bundle.uk'),
+  en: () => import('./bundle.en'),
+};
+
+/** Fetches the strings of a language once; the other language is not downloaded until someone switches to it. */
+async function loadLanguage(language: string): Promise<void> {
+  if ((language !== 'uk' && language !== 'en') || i18n.hasResourceBundle(language, 'translation')) return;
+  const bundle = await bundles[language]();
+  i18n.addResourceBundle(language, 'translation', bundle.default, true, true);
+}
+
 void i18n.use(initReactI18next).init({
-  // Feature folders keep their own strings; they are merged into one namespace.
-  resources: {
-    uk: {
-      translation: {
-        ...uk,
-        ...settingsUk,
-        ...importsUk,
-        ...goalsUk,
-        ...reportsUk,
-        ...recurringUk,
-        ...investmentsUk,
-        ...invOverviewUk,
-        ...invPositionsUk,
-        ...invDividendsUk,
-        ...invInstrumentUk,
-        ...invOperationsUk,
-        ...taxesUk,
-        ...landingUk,
-      },
-    },
-    en: {
-      translation: {
-        ...en,
-        ...settingsEn,
-        ...importsEn,
-        ...goalsEn,
-        ...reportsEn,
-        ...recurringEn,
-        ...investmentsEn,
-        ...invOverviewEn,
-        ...invPositionsEn,
-        ...invDividendsEn,
-        ...invInstrumentEn,
-        ...invOperationsEn,
-        ...taxesEn,
-        ...landingEn,
-      },
-    },
-  },
+  resources: {},
   lng: initialLanguage(),
   fallbackLng: 'uk',
   interpolation: { escapeValue: false },
 });
+
+// Every switch of language waits for its strings, whoever asks for it (the header, the profile, a test)
+const change = i18n.changeLanguage.bind(i18n);
+i18n.changeLanguage = async (language, callback) => {
+  if (language) await loadLanguage(language);
+  return change(language, callback);
+};
+
+/** Resolves when the strings of the starting language are there; the app renders after it. */
+export const ready: Promise<void> = loadLanguage(i18n.language);
 
 i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language;

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useAccountsSummary, useCategoriesById, useMonobankStatus, useTransactions } from '../api/queries';
 import { useBudget } from '../budget/api';
-import { flatEnvelopes, monthKey, monthProgress, spentShare } from '../budget/model';
+import { flatEnvelopes, monthProgress, spentShare } from '../budget/model';
 import { Amount } from '../components/Amount';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { QueryError } from '../components/feedback';
@@ -12,7 +12,7 @@ import { Figure, ShareBar } from '../components/Figure';
 import { formatMonthTitle } from '../lib/format';
 import { formatMoney } from '../lib/money';
 import { mantineColor } from '../lib/palette';
-import { isoDate, kyivToday, periodOf } from '../lib/periods';
+import { isoDate, kyivToday, monthKey, periodOf } from '../lib/periods';
 import { useIncomeExpense, useSpending } from '../reports/api';
 import { IncomeExpenseChart } from '../reports/IncomeExpenseChart';
 import { displayCategory, signedAmount } from '../transactions/model';
@@ -57,16 +57,19 @@ export function DashboardPage() {
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
         <Figure
           label={t('balance.netWorth.label')}
-          value={formatMoney(summary.data?.netWorth ?? 0, currency)}
+          amount={summary.data?.netWorth ?? 0}
+          currency={currency}
         />
         <Figure
           label={t('dashboard.income')}
-          value={formatMoney(current?.income ?? 0, currency)}
+          amount={current?.income ?? 0}
+          currency={currency}
           className="income"
         />
         <Figure
           label={t('dashboard.expense')}
-          value={formatMoney(current?.expense ?? 0, currency)}
+          amount={current?.expense ?? 0}
+          currency={currency}
           note={
             current?.savingsRate != null
               ? t('dashboard.savingsRate', { percent: Math.round(current.savingsRate * 100) })
@@ -119,7 +122,9 @@ export function DashboardPage() {
         <Stack gap="md">
           <Card withBorder radius="md" padding="lg">
             <Group justify="space-between" mb="md">
-              <Text fw={600}>{t('reports.tabs.spending')}</Text>
+              <Text component="h2" fw={600}>
+                {t('reports.tabs.spending')}
+              </Text>
               <Anchor component={Link} to="/reports" size="sm">
                 {t('dashboard.allReports')}
               </Anchor>
@@ -159,7 +164,7 @@ export function DashboardPage() {
           </Card>
 
           <Card withBorder radius="md" padding="lg">
-            <Text fw={600} mb="md">
+            <Text component="h2" fw={600} mb="md">
               {t('dashboard.sixMonths')}
             </Text>
             {monthly.isLoading ? (
@@ -173,7 +178,9 @@ export function DashboardPage() {
         <Stack gap="md">
           <Card withBorder radius="md" padding="lg">
             <Group justify="space-between" mb="md">
-              <Text fw={600}>{t('nav.budget')}</Text>
+              <Text component="h2" fw={600}>
+                {t('nav.budget')}
+              </Text>
               <Anchor component={Link} to="/budget" size="sm">
                 {t('dashboard.allEnvelopes')}
               </Anchor>
@@ -214,7 +221,9 @@ export function DashboardPage() {
 
           <Card withBorder radius="md" padding={0}>
             <Group justify="space-between" p="lg" pb="sm">
-              <Text fw={600}>{t('dashboard.recent')}</Text>
+              <Text component="h2" fw={600}>
+                {t('dashboard.recent')}
+              </Text>
               <Anchor component={Link} to="/transactions" size="sm">
                 {t('dashboard.allTransactions')}
               </Anchor>

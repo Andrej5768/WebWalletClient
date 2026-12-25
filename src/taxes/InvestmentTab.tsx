@@ -17,7 +17,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Figure } from '../components/Figure';
 import { QueryError, UnconvertedAlert } from '../components/feedback';
-import { formatDate, formatDay, formatPercent } from '../lib/format';
+import { formatDate, formatDay } from '../lib/format';
 import { formatMoney, formatQuantity } from '../lib/money';
 import {
   downloadPropertyDeclaration,
@@ -27,10 +27,7 @@ import {
   useTaxProfile,
   type InvestmentTaxReport,
 } from './api';
-import { downloadCsv } from './model';
-
-const uah = (value: number, signed = false) => formatMoney(value, 'UAH', { signed });
-const rate = (value: number) => formatPercent(value / 100);
+import { downloadCsv, exchangeRate, rate, uah } from './model';
 
 /** The taxes of the dividends and sales of a year and what goes to the yearly declaration. */
 export function InvestmentTab({
@@ -79,12 +76,14 @@ export function InvestmentTab({
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
         <Figure
           label={t('taxes.investments.dividends', { year })}
-          value={uah(data.dividendsUah)}
+          count={data.dividendsUah}
+          format={uah}
           note={t('taxes.investments.dividendsNote', { count: data.dividends.length })}
         />
         <Figure
           label={t('taxes.investments.profit')}
-          value={uah(data.profit, true)}
+          count={data.profit}
+          format={(shown) => uah(shown, true)}
           className={data.profit < 0 ? 'expense' : data.profit > 0 ? 'income' : ''}
           note={
             data.carriedIn > 0
@@ -94,7 +93,8 @@ export function InvestmentTab({
         />
         <Figure
           label={t('taxes.investments.toPay')}
-          value={uah(data.total)}
+          count={data.total}
+          format={uah}
           note={t('taxes.investments.toPayNote', { pdfo: uah(data.pdfo), military: uah(data.military) })}
         />
         <Figure
@@ -140,7 +140,7 @@ export function InvestmentTab({
                   </Table.Td>
                   <Table.Td ta="right">
                     <Text size="sm" c="dimmed" className="num">
-                      {dividend.rate != null ? dividend.rate.toFixed(4).replace('.', ',') : '—'}
+                      {dividend.rate != null ? exchangeRate(dividend.rate) : '—'}
                     </Text>
                   </Table.Td>
                   <Table.Td ta="right" className="num">

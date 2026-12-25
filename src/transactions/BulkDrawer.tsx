@@ -1,16 +1,4 @@
-import {
-  ActionIcon,
-  Autocomplete,
-  Button,
-  Center,
-  Drawer,
-  Group,
-  Loader,
-  Select,
-  Stack,
-  Table,
-  Text,
-} from '@mantine/core';
+import { ActionIcon, Autocomplete, Button, Group, Select, Stack, Table, Text } from '@mantine/core';
 import { DayInput } from '../components/DayInput';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, X } from 'lucide-react';
@@ -23,8 +11,9 @@ import { invalidateLedger, useAccounts, useCategories, usePayees } from '../api/
 import { AmountInput } from '../components/AmountInput';
 import { selectableAccounts } from '../lib/accounts';
 import { categorySelectData } from '../lib/categories';
+import { toNumber } from '../lib/money';
 import { isoDate, kyivToday } from '../lib/periods';
-import { toNumber } from './form';
+import { FormDrawer } from '../components/FormDrawer';
 
 interface Row {
   key: number;
@@ -62,21 +51,14 @@ export function BulkDrawer({ onClose }: { onClose: () => void }) {
   const payees = usePayees();
   const ready = accounts.isSuccess && categories.isSuccess && payees.isSuccess;
   return (
-    <Drawer
-      opened
-      onClose={onClose}
-      position="right"
+    <FormDrawer
+      title={t('transactions.bulk.title')}
       size={920}
-      title={<Text fw={600}>{t('transactions.bulk.title')}</Text>}
+      onClose={onClose}
+      queries={[accounts, categories, payees]}
     >
-      {ready ? (
-        <BulkForm onClose={onClose} />
-      ) : (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
-      )}
-    </Drawer>
+      {ready && <BulkForm onClose={onClose} />}
+    </FormDrawer>
   );
 }
 
@@ -139,104 +121,106 @@ function BulkForm({ onClose }: { onClose: () => void }) {
       <Text size="sm" c="dimmed">
         {t('transactions.bulk.hint')}
       </Text>
-      <Table verticalSpacing={4} horizontalSpacing={4} withRowBorders={false}>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th w={130}>{t('transactions.form.date')}</Table.Th>
-            <Table.Th w={120}>{t('transactions.filters.type')}</Table.Th>
-            <Table.Th w={150}>{t('transactions.form.amount')}</Table.Th>
-            <Table.Th>{t('transactions.form.account')}</Table.Th>
-            <Table.Th>{t('transactions.form.category')}</Table.Th>
-            <Table.Th>{t('transactions.form.payee')}</Table.Th>
-            <Table.Th w={36} />
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {rows.map((row, index) => {
-            const account = accountList.find((item) => String(item.id) === row.accountId);
-            const label = (field: string) => `${field} ${index + 1}`;
-            return (
-              <Table.Tr key={row.key}>
-                <Table.Td>
-                  <DayInput
-                    size="xs"
-                    aria-label={label(t('transactions.form.date'))}
-                    value={row.date}
-                    onChange={(date) => change(row.key, { date })}
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <Select
-                    size="xs"
-                    aria-label={label(t('transactions.filters.type'))}
-                    allowDeselect={false}
-                    data={(['EXPENSE', 'INCOME'] as const).map((type) => ({
-                      value: type,
-                      label: t(`transactions.form.types.${type}`),
-                    }))}
-                    value={row.type}
-                    onChange={(type) => change(row.key, { type: type as Row['type'], categoryId: null })}
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <AmountInput
-                    size="xs"
-                    aria-label={label(t('transactions.form.amount'))}
-                    currency={account?.currency}
-                    classNames={{ input: row.type === 'INCOME' ? 'income' : 'expense' }}
-                    value={row.amount}
-                    onChange={(amount) => change(row.key, { amount })}
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <Select
-                    size="xs"
-                    aria-label={label(t('transactions.form.account'))}
-                    searchable
-                    allowDeselect={false}
-                    data={accountData}
-                    value={row.accountId}
-                    onChange={(accountId) => change(row.key, { accountId })}
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <Select
-                    size="xs"
-                    aria-label={label(t('transactions.form.category'))}
-                    searchable
-                    clearable
-                    placeholder={t('transactions.uncategorized')}
-                    data={categorySelectData(categories.data ?? [], row.type)}
-                    value={row.categoryId}
-                    onChange={(categoryId) => change(row.key, { categoryId })}
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <Autocomplete
-                    size="xs"
-                    aria-label={label(t('transactions.form.payee'))}
-                    data={payeeNames}
-                    limit={8}
-                    value={row.payee}
-                    onChange={(payee) => change(row.key, { payee })}
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    size="sm"
-                    aria-label={label(t('transactions.bulk.removeRow'))}
-                    onClick={() => remove(row.key)}
-                  >
-                    <X size={14} />
-                  </ActionIcon>
-                </Table.Td>
-              </Table.Tr>
-            );
-          })}
-        </Table.Tbody>
-      </Table>
+      <Table.ScrollContainer minWidth={860}>
+        <Table verticalSpacing={4} horizontalSpacing={4} withRowBorders={false}>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th w={130}>{t('transactions.form.date')}</Table.Th>
+              <Table.Th w={120}>{t('transactions.filters.type')}</Table.Th>
+              <Table.Th w={150}>{t('transactions.form.amount')}</Table.Th>
+              <Table.Th>{t('transactions.form.account')}</Table.Th>
+              <Table.Th>{t('transactions.form.category')}</Table.Th>
+              <Table.Th>{t('transactions.form.payee')}</Table.Th>
+              <Table.Th w={36} />
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {rows.map((row, index) => {
+              const account = accountList.find((item) => String(item.id) === row.accountId);
+              const label = (field: string) => `${field} ${index + 1}`;
+              return (
+                <Table.Tr key={row.key}>
+                  <Table.Td>
+                    <DayInput
+                      size="xs"
+                      aria-label={label(t('transactions.form.date'))}
+                      value={row.date}
+                      onChange={(date) => change(row.key, { date })}
+                    />
+                  </Table.Td>
+                  <Table.Td>
+                    <Select
+                      size="xs"
+                      aria-label={label(t('transactions.filters.type'))}
+                      allowDeselect={false}
+                      data={(['EXPENSE', 'INCOME'] as const).map((type) => ({
+                        value: type,
+                        label: t(`transactions.form.types.${type}`),
+                      }))}
+                      value={row.type}
+                      onChange={(type) => change(row.key, { type: type as Row['type'], categoryId: null })}
+                    />
+                  </Table.Td>
+                  <Table.Td>
+                    <AmountInput
+                      size="xs"
+                      aria-label={label(t('transactions.form.amount'))}
+                      currency={account?.currency}
+                      classNames={{ input: row.type === 'INCOME' ? 'income' : 'expense' }}
+                      value={row.amount}
+                      onChange={(amount) => change(row.key, { amount })}
+                    />
+                  </Table.Td>
+                  <Table.Td>
+                    <Select
+                      size="xs"
+                      aria-label={label(t('transactions.form.account'))}
+                      searchable
+                      allowDeselect={false}
+                      data={accountData}
+                      value={row.accountId}
+                      onChange={(accountId) => change(row.key, { accountId })}
+                    />
+                  </Table.Td>
+                  <Table.Td>
+                    <Select
+                      size="xs"
+                      aria-label={label(t('transactions.form.category'))}
+                      searchable
+                      clearable
+                      placeholder={t('transactions.uncategorized')}
+                      data={categorySelectData(categories.data ?? [], row.type)}
+                      value={row.categoryId}
+                      onChange={(categoryId) => change(row.key, { categoryId })}
+                    />
+                  </Table.Td>
+                  <Table.Td>
+                    <Autocomplete
+                      size="xs"
+                      aria-label={label(t('transactions.form.payee'))}
+                      data={payeeNames}
+                      limit={8}
+                      value={row.payee}
+                      onChange={(payee) => change(row.key, { payee })}
+                    />
+                  </Table.Td>
+                  <Table.Td>
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      size="sm"
+                      aria-label={label(t('transactions.bulk.removeRow'))}
+                      onClick={() => remove(row.key)}
+                    >
+                      <X size={14} />
+                    </ActionIcon>
+                  </Table.Td>
+                </Table.Tr>
+              );
+            })}
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
       <Group justify="space-between">
         <Button variant="subtle" size="xs" leftSection={<Plus size={14} />} onClick={add}>
           {t('transactions.bulk.addRow')}

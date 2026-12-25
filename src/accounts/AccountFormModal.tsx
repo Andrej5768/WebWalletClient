@@ -28,7 +28,8 @@ interface Values {
 
 const FORM_FIELDS = ['name', 'type', 'currency', 'openingBalance', 'creditLimit', 'interestRate'];
 
-const toNumber = (value: number | string): number | undefined => (value === '' ? undefined : Number(value));
+const optionalNumber = (value: number | string): number | undefined =>
+  value === '' ? undefined : Number(value);
 
 function initialValues(account: Account | null): Values {
   return {
@@ -67,10 +68,10 @@ export function AccountFormModal({ account, onClose }: { account: Account | null
         name: values.name.trim(),
         type: values.type,
         currency: values.currency,
-        openingBalance: toNumber(values.openingBalance) ?? 0,
+        openingBalance: optionalNumber(values.openingBalance) ?? 0,
         // 0 removes a limit or a rate on update; an omitted field would keep the old value.
-        creditLimit: values.type === 'CREDIT_CARD' ? (toNumber(values.creditLimit) ?? 0) : undefined,
-        interestRate: hasInterest(values.type) ? (toNumber(values.interestRate) ?? 0) : undefined,
+        creditLimit: values.type === 'CREDIT_CARD' ? (optionalNumber(values.creditLimit) ?? 0) : undefined,
+        interestRate: hasInterest(values.type) ? (optionalNumber(values.interestRate) ?? 0) : undefined,
         inBudget: values.inBudget,
         archived: values.archived,
       };

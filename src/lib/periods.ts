@@ -26,6 +26,14 @@ export function kyivToday(now: Date = new Date()): dayjs.Dayjs {
 
 export const isoDate = (date: dayjs.Dayjs) => date.format('YYYY-MM-DD');
 
+/** "2026-10": the month of a date, as the API takes months. */
+export const monthKey = (date: dayjs.Dayjs) => date.format('YYYY-MM');
+
+/** "2026-10" moved by a number of months. */
+export function shiftMonth(month: string, by: number): string {
+  return monthKey(dayjs(`${month}-01`).add(by, 'month'));
+}
+
 /** Date range of a preset relative to `today`; "custom" keeps the given range. */
 export function periodOf(preset: Preset, today: dayjs.Dayjs = kyivToday(), custom: Period = {}): Period {
   switch (preset) {

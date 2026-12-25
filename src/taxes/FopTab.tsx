@@ -37,10 +37,17 @@ import {
   type FopIncome,
   type FopReport,
 } from './api';
-import { downloadCsv, esvMonthly, fopRateText, initialQuarter, markFor, quarterState } from './model';
-
-const uah = (value: number, signed = false) => formatMoney(value, 'UAH', { signed });
-const rate = (value: number) => formatPercent(value / 100);
+import {
+  downloadCsv,
+  esvMonthly,
+  exchangeRate,
+  fopRateText,
+  initialQuarter,
+  markFor,
+  quarterState,
+  rate,
+  uah,
+} from './model';
 
 /** The taxes of the sole proprietor by quarter, with the incomes they come from. */
 export function FopTab({ year, onRates, onProfile }: { year: number; onRates(): void; onProfile(): void }) {
@@ -104,14 +111,16 @@ export function FopTab({ year, onRates, onProfile }: { year: number; onRates(): 
       <SimpleGrid cols={{ base: 2, md: 5 }} spacing="sm">
         <Figure
           label={t('taxes.fop.income', { year })}
-          value={uah(totals.income)}
+          count={totals.income}
+          format={uah}
           note={t('taxes.fop.incomeNote')}
         />
-        <Figure label={t('taxes.fop.singleTax', { rate: single })} value={uah(totals.singleTax)} />
-        <Figure label={t('taxes.fop.military', { rate: military })} value={uah(totals.military)} />
+        <Figure label={t('taxes.fop.singleTax', { rate: single })} count={totals.singleTax} format={uah} />
+        <Figure label={t('taxes.fop.military', { rate: military })} count={totals.military} format={uah} />
         <Figure
           label={t('taxes.fop.esv')}
-          value={uah(totals.esv)}
+          count={totals.esv}
+          format={uah}
           note={
             rates.esvEnabled
               ? t('taxes.fop.esvNote', { amount: uah(esvMonthly(rates)) })
@@ -120,7 +129,8 @@ export function FopTab({ year, onRates, onProfile }: { year: number; onRates(): 
         />
         <Figure
           label={t('taxes.fop.total')}
-          value={uah(totals.total)}
+          count={totals.total}
+          format={uah}
           note={
             totals.income > 0
               ? t('taxes.fop.totalShare', { share: formatPercent(totals.total / totals.income) })
@@ -131,7 +141,9 @@ export function FopTab({ year, onRates, onProfile }: { year: number; onRates(): 
 
       <Card withBorder radius="md" padding="lg">
         <Group justify="space-between" mb={8}>
-          <Text fw={600}>{t('taxes.fop.limit', { year, group: rates.fopGroup })}</Text>
+          <Text component="h2" fw={600}>
+            {t('taxes.fop.limit', { year, group: rates.fopGroup })}
+          </Text>
           <Text size="sm" c="dimmed" className="num">
             {t('taxes.fop.limitUsed', { used: uah(totals.income), limit: uah(data.incomeLimit) })}
           </Text>
@@ -439,7 +451,7 @@ function Incomes({
                     </Table.Td>
                     <Table.Td ta="right">
                       <Text size="sm" c="dimmed" className="num">
-                        {income.rate != null ? income.rate.toFixed(4).replace('.', ',') : '—'}
+                        {income.rate != null ? exchangeRate(income.rate) : '—'}
                       </Text>
                     </Table.Td>
                     <Table.Td ta="right" className="num" fw={500}>

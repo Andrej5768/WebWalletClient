@@ -12,6 +12,7 @@ import { formatMoney } from '../../lib/money';
 import { mantineColor } from '../../lib/palette';
 import { useTrends } from './api';
 import classes from './analytics.module.css';
+import { chartArrival } from '../../lib/motion';
 
 type Trend = Schemas['CategoryTrend'];
 
@@ -72,6 +73,9 @@ export function TrendsView() {
         <div className={classes.trendGrid}>
           <div className={classes.trendMain}>
             <LineChart
+              role="img"
+              lineProps={chartArrival()}
+              aria-label={t('analytics.trends.hint')}
               h={300}
               data={chart}
               dataKey="month"

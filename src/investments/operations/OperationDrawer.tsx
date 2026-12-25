@@ -1,16 +1,4 @@
-import {
-  ActionIcon,
-  Center,
-  Drawer,
-  Group,
-  Loader,
-  NumberInput,
-  Select,
-  SimpleGrid,
-  Stack,
-  Text,
-  Textarea,
-} from '@mantine/core';
+import { ActionIcon, Group, NumberInput, Select, SimpleGrid, Stack, Text, Textarea } from '@mantine/core';
 import { DayInput } from '../../components/DayInput';
 import { useForm } from '@mantine/form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,7 +16,7 @@ import { MoneyInput } from '../../components/MoneyInput';
 import { locale } from '../../i18n';
 import { currencyOptions } from '../../lib/currencies';
 import { formatDay } from '../../lib/format';
-import { formatMoney } from '../../lib/money';
+import { formatMoney, toNumber } from '../../lib/money';
 import {
   investmentKeys,
   isBrokerage,
@@ -45,7 +33,6 @@ import {
   INCOMES,
   initialOperationValues,
   MONEY,
-  toNumber,
   toOperationBody,
   tradeAmount,
   TRADES,
@@ -54,6 +41,7 @@ import {
 import { InstrumentPicker } from './InstrumentPicker';
 import classes from './operations.module.css';
 import { selectableAccounts } from '../../lib/accounts';
+import { FormDrawer } from '../../components/FormDrawer';
 
 /** The types by group, as the type select shows them. */
 const TYPE_GROUPS: { group: string; types: OperationType[] }[] = [
@@ -61,8 +49,8 @@ const TYPE_GROUPS: { group: string; types: OperationType[] }[] = [
   { group: 'income', types: ['DIVIDEND', 'COUPON'] },
   { group: 'money', types: ['DEPOSIT', 'WITHDRAWAL', 'EXCHANGE', 'FEE'] },
 ];
+/** The fields that show their own error; a backend error on any other one goes to the alert. */
 const FIELDS = [
-  'type',
   'accountId',
   'instrumentId',
   'date',
@@ -71,7 +59,6 @@ const FIELDS = [
   'fee',
   'amount',
   'tax',
-  'currency',
   'toAmount',
   'toCurrency',
   'splitFrom',
@@ -100,29 +87,19 @@ export function OperationDrawer({ operationId, accountId, instrumentId, type, on
   });
   const ready = accounts.isSuccess && (operationId === null || operation.isSuccess);
   return (
-    <Drawer
-      opened
+    <FormDrawer
+      title={t(operationId ? 'invOperations.editTitle' : 'invOperations.newTitle')}
       onClose={onClose}
-      position="right"
-      size={560}
-      title={<Text fw={600}>{t(operationId ? 'invOperations.editTitle' : 'invOperations.newTitle')}</Text>}
+      queries={[accounts, operation]}
     >
-      {ready ? (
+      {ready && (
         <OperationForm
           operation={operation.data ?? null}
-          defaults={{
-            accountId,
-            instrumentId,
-            type,
-          }}
+          defaults={{ accountId, instrumentId, type }}
           onClose={onClose}
         />
-      ) : (
-        <Center py="xl">
-          <Loader size="sm" />
-        </Center>
       )}
-    </Drawer>
+    </FormDrawer>
   );
 }
 
@@ -225,8 +202,10 @@ function OperationForm({
     mutationFn: () =>
       check(api.DELETE('/api/v1/investments/operations/{id}', { params: { path: { id: operation!.id } } })),
     onSuccess: async () => {
-      await invalidateLedger(queryClient);
+      // Closed and forgotten first: refreshing the ledger would ask for the deleted operation again
       onClose();
+      queryClient.removeQueries({ queryKey: [...investmentKeys.all, 'operation', operation!.id] });
+      await invalidateLedger(queryClient);
     },
     meta: { errorShown: true },
   });
