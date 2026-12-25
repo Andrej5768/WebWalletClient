@@ -4,13 +4,15 @@ import { Link } from 'react-router';
 import { Logo } from '../components/Logo';
 import { ColorSchemeSwitch, LanguageSwitch } from '../components/PreferenceSwitches';
 import { usePublicPath } from '../landing/usePublicPath';
-import { privacy, terms, type LegalDocument } from './content';
+import { deletion, privacy, terms, type LegalDocument } from './content';
 
-/** The privacy policy or the terms of service, open to everyone, in the language of the page. */
-export function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
+const pages = { privacy, terms, deletion };
+
+/** The privacy policy, the terms of service or how to delete an account: open to everyone, in the language of the page. */
+export function LegalPage({ page }: { page: keyof typeof pages }) {
   const { t, i18n } = useTranslation();
   const path = usePublicPath();
-  const documents = page === 'privacy' ? privacy : terms;
+  const documents = pages[page];
   const document: LegalDocument = i18n.language === 'en' ? documents.en : documents.uk;
 
   return (

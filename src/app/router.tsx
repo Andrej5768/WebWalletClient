@@ -63,6 +63,8 @@ export const routes = [
       // Open to everyone, signed in or not
       { path: '/privacy', element: <LegalPage page="privacy" /> },
       { path: '/terms', element: <LegalPage page="terms" /> },
+      // The address Google Play shows on the listing of the Android app
+      { path: '/delete-account', element: <LegalPage page="deletion" /> },
       // The same public pages in Ukrainian, for search engines and links; signed-in people go to the app
       {
         path: '/uk',

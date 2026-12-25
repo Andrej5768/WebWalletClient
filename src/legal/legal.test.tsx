@@ -42,3 +42,14 @@ it('mentions the terms and the policy under the registration form', async () => 
     '/privacy',
   );
 });
+
+it('tells anyone how to delete an account', async () => {
+  mockApi(signedOut);
+  renderApp('/delete-account');
+
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Видалення акаунта й даних WebWallet' }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Що буде видалено' })).toBeInTheDocument();
+  expect(screen.getByText(/через 14 днів після запиту/)).toBeInTheDocument();
+});

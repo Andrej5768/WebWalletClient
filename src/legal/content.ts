@@ -350,3 +350,109 @@ export const terms: Record<'uk' | 'en', LegalDocument> = {
     ],
   },
 };
+
+/** How to delete an account: the page Google Play links from the listing of the Android app. */
+export const deletion: Record<'uk' | 'en', LegalDocument> = {
+  uk: {
+    title: 'Видалення акаунта й даних WebWallet',
+    updated: 'Оновлено 25 грудня 2026 року',
+    intro:
+      'Тут описано, як видалити акаунт WebWallet разом з усіма даними або лише самі дані — на сайті чи в застосунку для Android — і що саме буде видалено.',
+    sections: [
+      {
+        title: 'Як видалити акаунт',
+        items: [
+          'Увійдіть в акаунт на сайті wallet.andrew-dev.org або в застосунку WebWallet для Android.',
+          'Відкрийте Налаштування → Дані й натисніть «Видалити акаунт».',
+          'Підтвердьте паролем (або адресою пошти, якщо входите лише через Google) і кодом двофакторної автентифікації, якщо вона увімкнена.',
+          'Акаунт одразу блокується, ви виходите на всіх пристроях, а на пошту приходить лист із посиланням, щоб скасувати видалення.',
+        ],
+      },
+      {
+        title: 'Якщо увійти не вдається',
+        paragraphs: [
+          `Напишіть на ${CONTACT} з адреси пошти, на яку зареєстровано акаунт, — ми видалимо його за вашим запитом.`,
+        ],
+      },
+      {
+        title: 'Що буде видалено',
+        items: [
+          'Дані акаунта: адреса пошти, ім’я, пароль (його хеш), налаштування, зв’язок з акаунтом Google.',
+          'Усі фінансові дані: рахунки, операції, категорії, бюджет, цілі, інвестиції, податкові налаштування, імпортовані виписки.',
+          'Токен Monobank і секрети двофакторної автентифікації.',
+          'Копія даних у застосунку для Android стирається з пристрою, щойно ви виходите з акаунта.',
+        ],
+      },
+      {
+        title: 'Коли',
+        paragraphs: [
+          'Дані стираються назавжди через 14 днів після запиту. До того видалення можна скасувати: за посиланням у листі або увійшовши знову. У резервних копіях бази даних видалені дані залишаються ще до 14 днів, після чого зникають і звідти.',
+          'Нічого іншого після видалення ми не зберігаємо. Журнали сервера містять лише час і адресу запитів, без ваших фінансових даних.',
+        ],
+      },
+      {
+        title: 'Видалити лише дані, без акаунта',
+        paragraphs: [
+          'Щоб стерти фінансові дані й залишити акаунт, увійдіть на сайті або в застосунку, відкрийте Налаштування → Дані, натисніть «Почати спочатку» й підтвердьте дію.',
+        ],
+        items: [
+          'Видаляються одразу й без можливості відновлення: рахунки, операції, конверти бюджету, отримувачі, теги та підключення банків. Категорії й правила можна залишити — про це спитає вікно підтвердження.',
+          'Залишаються: акаунт, адреса пошти, пароль і налаштування.',
+          'У резервних копіях бази даних видалені дані залишаються ще до 14 днів.',
+          'Перед видаленням можна зберегти копію: Налаштування → Дані → Експорт даних.',
+        ],
+      },
+    ],
+  },
+  en: {
+    title: 'Deleting a WebWallet account and its data',
+    updated: 'Updated on 25 December 2026',
+    intro:
+      'This page explains how to delete a WebWallet account with all its data, or only the data — on the website or in the Android app — and what exactly is deleted.',
+    sections: [
+      {
+        title: 'How to delete the account',
+        items: [
+          'Sign in on the website wallet.andrew-dev.org or in the WebWallet app for Android.',
+          'Open Settings → Data and press "Delete account".',
+          'Confirm with your password (or your email address, if you only sign in with Google) and the two-factor code, if two-factor authentication is on.',
+          'The account is blocked at once, you are signed out on all devices, and an email arrives with a link to cancel the deletion.',
+        ],
+      },
+      {
+        title: 'If you cannot sign in',
+        paragraphs: [
+          `Write to ${CONTACT} from the email address the account is registered with, and we will delete it at your request.`,
+        ],
+      },
+      {
+        title: 'What is deleted',
+        items: [
+          'Account data: email address, name, password (its hash), settings, the link to your Google account.',
+          'All finance data: accounts, transactions, categories, budget, goals, investments, tax settings, imported statements.',
+          'The Monobank token and the two-factor authentication secrets.',
+          'The copy of the data in the Android app is erased from the device as soon as you are signed out.',
+        ],
+      },
+      {
+        title: 'When',
+        paragraphs: [
+          'The data is erased for good 14 days after the request. Until then you can cancel: with the link in the email or by signing in again. Deleted data stays in database backups for up to 14 more days and then leaves them too.',
+          'We keep nothing else after the deletion. Server logs contain only the time and address of requests, none of your finance data.',
+        ],
+      },
+      {
+        title: 'Deleting only the data, not the account',
+        paragraphs: [
+          'To erase the finance data and keep the account, sign in on the website or in the app, open Settings → Data, press "Start over" and confirm.',
+        ],
+        items: [
+          'Deleted at once and for good: accounts, transactions, budget envelopes, payees, tags and bank connections. You can keep the categories and rules — the confirmation asks about it.',
+          'Kept: the account, the email address, the password and the settings.',
+          'Deleted data stays in database backups for up to 14 more days.',
+          'You can save a copy first: Settings → Data → Export data.',
+        ],
+      },
+    ],
+  },
+};
