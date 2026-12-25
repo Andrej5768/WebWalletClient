@@ -17,7 +17,7 @@ const CONTACT = 'support@andrew-dev.org';
 export const privacy: Record<'uk' | 'en', LegalDocument> = {
   uk: {
     title: 'Політика конфіденційності',
-    updated: 'Оновлено 20 жовтня 2026 року',
+    updated: 'Оновлено 25 грудня 2026 року',
     intro:
       'WebWallet — особистий некомерційний проєкт для обліку фінансів, інвестицій і податків. Тут пояснено, які дані ми зберігаємо, навіщо, де і як довго, і що ви можете з ними зробити.',
     sections: [
@@ -36,7 +36,7 @@ export const privacy: Record<'uk' | 'en', LegalDocument> = {
         title: 'Навіщо',
         paragraphs: [
           'Дані використовуються лише для того, щоб сервіс працював: показувати ваші рахунки й звіти, рахувати бюджет, податки й цілі, надсилати службові листи (підтвердження пошти, скидання пароля, видалення акаунта) і захищати акаунт.',
-          'Ми не продаємо дані, не показуємо рекламу, не використовуємо аналітику чи сторонні трекери і не передаємо дані нікому для їхніх власних цілей.',
+          'Ми не продаємо дані, не показуємо рекламу і не передаємо дані нікому для їхніх власних цілей. На сайті немає аналітики чи сторонніх трекерів; у застосунку для Android звіти про збої та статистика використання вмикаються лише з вашої згоди — див. розділ про застосунок.',
         ],
       },
       {
@@ -55,10 +55,25 @@ export const privacy: Record<'uk' | 'en', LegalDocument> = {
         ],
       },
       {
+        title: 'Застосунок для Android',
+        paragraphs: [
+          'Застосунок WebWallet для Android працює з тим самим акаунтом і тими самими даними, що й сайт, тож усе описане в цій політиці стосується і його. Нижче — те, що є лише в застосунку.',
+        ],
+        items: [
+          'На пристрої зберігається копія ваших рахунків, операцій і звітів, щоб застосунок швидко відкривався. Вона лежить у закритому сховищі застосунку, не потрапляє в резервні копії Android, не переноситься на інший пристрій і стирається, коли ви виходите з акаунта.',
+          'Токен сесії зберігається на пристрої зашифрованим ключем зі сховища Android Keystore.',
+          'Блокування застосунку: PIN зберігається лише на пристрої як хеш із сіллю й на сервер не надсилається. Відбиток пальця чи обличчя перевіряє сам Android — застосунок отримує лише результат перевірки й не має доступу до біометричних даних.',
+          'Із кожним запитом застосунок надсилає на сервер свою версію, версію Android і мову інтерфейсу — щоб сервер відповідав потрібною мовою, а ми бачили, у якій версії сталася помилка.',
+          'Звіти про збої та статистика використання надсилаються лише якщо ви це дозволили: застосунок питає про це після першого входу, а змінити вибір можна в розділі Налаштування → Приватність. Тоді через Google Firebase (Crashlytics і Analytics) передаються знеособлені відомості: що саме зламалося, які екрани відкривалися, модель пристрою, версії Android і застосунку та ідентифікатор встановлення. Сум, назв рахунків, операцій, адреси пошти чи імені там немає. Без вашої згоди нічого з цього не збирається; рекламний ідентифікатор не використовується.',
+          'Застосунок просить лише доступ до мережі й до біометрії пристрою. До контактів, SMS, камери, місцезнаходження чи файлів він доступу не має: файл виписки ви обираєте самі в системному вікні.',
+        ],
+      },
+      {
         title: 'Сторонні сервіси',
         items: [
           'Monobank — за вашим токеном, щоб отримувати операції ваших рахунків.',
           'Google — для входу через Google, лише якщо ви ним користуєтеся.',
+          'Google Firebase — знеособлені звіти про збої та статистика використання застосунку для Android, лише з вашої згоди.',
           'Національний банк України — офіційні курси валют (без ваших даних).',
           'Постачальники ринкових даних — ціни й дивіденди цінних паперів за тікерами (без ваших даних).',
           'Amazon Simple Email Service — адреса пошти й текст службового листа.',
@@ -89,7 +104,7 @@ export const privacy: Record<'uk' | 'en', LegalDocument> = {
       {
         title: 'Безпека',
         paragraphs: [
-          'Сайт працює лише через HTTPS. Паролі зберігаються як хеші, токени банків і секрети 2FA — зашифрованими. Ви можете увімкнути двофакторну автентифікацію в налаштуваннях безпеки.',
+          'Сайт і застосунок працюють лише через HTTPS. Паролі зберігаються як хеші, токени банків і секрети 2FA — зашифрованими. Ви можете увімкнути двофакторну автентифікацію в налаштуваннях безпеки.',
         ],
       },
       {
@@ -102,7 +117,7 @@ export const privacy: Record<'uk' | 'en', LegalDocument> = {
   },
   en: {
     title: 'Privacy policy',
-    updated: 'Updated on 20 October 2026',
+    updated: 'Updated on 25 December 2026',
     intro:
       'WebWallet is a personal noncommercial project for tracking finances, investments and taxes. This page explains what data we keep, why, where and for how long, and what you can do with it.',
     sections: [
@@ -121,7 +136,7 @@ export const privacy: Record<'uk' | 'en', LegalDocument> = {
         title: 'Why',
         paragraphs: [
           'The data is used only to run the service: show your accounts and reports, calculate the budget, taxes and goals, send service emails (email confirmation, password reset, account deletion) and protect the account.',
-          'We do not sell data, show ads, use analytics or third-party trackers, or give data to anyone for their own purposes.',
+          'We do not sell data, show ads, or give data to anyone for their own purposes. The website has no analytics or third-party trackers; in the Android app crash reports and usage statistics are turned on only with your consent — see the section about the app.',
         ],
       },
       {
@@ -140,10 +155,25 @@ export const privacy: Record<'uk' | 'en', LegalDocument> = {
         ],
       },
       {
+        title: 'The Android app',
+        paragraphs: [
+          'The WebWallet app for Android works with the same account and the same data as the website, so everything in this policy applies to it too. Below is what exists only in the app.',
+        ],
+        items: [
+          'A copy of your accounts, transactions and reports is kept on the device so that the app opens quickly. It lives in the private storage of the app, is excluded from Android backups, is not transferred to another device, and is erased when you sign out.',
+          'The session token is stored on the device encrypted with a key from the Android Keystore.',
+          'App lock: the PIN is stored only on the device as a salted hash and is never sent to the server. Your fingerprint or face is checked by Android itself — the app receives only the result of the check and has no access to biometric data.',
+          'With every request the app sends its version, the Android version and the interface language to the server — so that the server answers in the right language and we can see which version an error happened in.',
+          'Crash reports and usage statistics are sent only if you allowed it: the app asks after the first sign-in, and you can change the choice in Settings → Privacy. Then anonymous details go through Google Firebase (Crashlytics and Analytics): what crashed, which screens were opened, the device model, the Android and app versions, and an installation id. They contain no amounts, account names, transactions, email address or name. Without your consent none of this is collected; the advertising id is not used.',
+          'The app asks only for network access and the biometrics of the device. It has no access to contacts, SMS, the camera, location or files: you pick a statement file yourself in the system dialog.',
+        ],
+      },
+      {
         title: 'Third-party services',
         items: [
           'Monobank — with your token, to load the transactions of your accounts.',
           'Google — for sign-in with Google, only if you use it.',
+          'Google Firebase — anonymous crash reports and usage statistics of the Android app, only with your consent.',
           'The National Bank of Ukraine — official exchange rates (no data of yours).',
           'Market data providers — prices and dividends of securities by ticker (no data of yours).',
           'Amazon Simple Email Service — your email address and the text of a service email.',
@@ -174,7 +204,7 @@ export const privacy: Record<'uk' | 'en', LegalDocument> = {
       {
         title: 'Security',
         paragraphs: [
-          'The site works only over HTTPS. Passwords are stored as hashes, bank tokens and 2FA secrets encrypted. You can turn on two-factor authentication in the security settings.',
+          'The website and the app work only over HTTPS. Passwords are stored as hashes, bank tokens and 2FA secrets encrypted. You can turn on two-factor authentication in the security settings.',
         ],
       },
       {
@@ -315,6 +345,112 @@ export const terms: Record<'uk' | 'en', LegalDocument> = {
         title: 'Changes and contact',
         paragraphs: [
           `We will tell you about significant changes to these terms by email. These terms are governed by the law of Ukraine. Questions go to ${CONTACT}.`,
+        ],
+      },
+    ],
+  },
+};
+
+/** How to delete an account: the page Google Play links from the listing of the Android app. */
+export const deletion: Record<'uk' | 'en', LegalDocument> = {
+  uk: {
+    title: 'Видалення акаунта й даних WebWallet',
+    updated: 'Оновлено 25 грудня 2026 року',
+    intro:
+      'Тут описано, як видалити акаунт WebWallet разом з усіма даними або лише самі дані — на сайті чи в застосунку для Android — і що саме буде видалено.',
+    sections: [
+      {
+        title: 'Як видалити акаунт',
+        items: [
+          'Увійдіть в акаунт на сайті wallet.andrew-dev.org або в застосунку WebWallet для Android.',
+          'Відкрийте Налаштування → Дані й натисніть «Видалити акаунт».',
+          'Підтвердьте паролем (або адресою пошти, якщо входите лише через Google) і кодом двофакторної автентифікації, якщо вона увімкнена.',
+          'Акаунт одразу блокується, ви виходите на всіх пристроях, а на пошту приходить лист із посиланням, щоб скасувати видалення.',
+        ],
+      },
+      {
+        title: 'Якщо увійти не вдається',
+        paragraphs: [
+          `Напишіть на ${CONTACT} з адреси пошти, на яку зареєстровано акаунт, — ми видалимо його за вашим запитом.`,
+        ],
+      },
+      {
+        title: 'Що буде видалено',
+        items: [
+          'Дані акаунта: адреса пошти, ім’я, пароль (його хеш), налаштування, зв’язок з акаунтом Google.',
+          'Усі фінансові дані: рахунки, операції, категорії, бюджет, цілі, інвестиції, податкові налаштування, імпортовані виписки.',
+          'Токен Monobank і секрети двофакторної автентифікації.',
+          'Копія даних у застосунку для Android стирається з пристрою, щойно ви виходите з акаунта.',
+        ],
+      },
+      {
+        title: 'Коли',
+        paragraphs: [
+          'Дані стираються назавжди через 14 днів після запиту. До того видалення можна скасувати: за посиланням у листі або увійшовши знову. У резервних копіях бази даних видалені дані залишаються ще до 14 днів, після чого зникають і звідти.',
+          'Нічого іншого після видалення ми не зберігаємо. Журнали сервера містять лише час і адресу запитів, без ваших фінансових даних.',
+        ],
+      },
+      {
+        title: 'Видалити лише дані, без акаунта',
+        paragraphs: [
+          'Щоб стерти фінансові дані й залишити акаунт, увійдіть на сайті або в застосунку, відкрийте Налаштування → Дані, натисніть «Почати спочатку» й підтвердьте дію.',
+        ],
+        items: [
+          'Видаляються одразу й без можливості відновлення: рахунки, операції, конверти бюджету, отримувачі, теги та підключення банків. Категорії й правила можна залишити — про це спитає вікно підтвердження.',
+          'Залишаються: акаунт, адреса пошти, пароль і налаштування.',
+          'У резервних копіях бази даних видалені дані залишаються ще до 14 днів.',
+          'Перед видаленням можна зберегти копію: Налаштування → Дані → Експорт даних.',
+        ],
+      },
+    ],
+  },
+  en: {
+    title: 'Deleting a WebWallet account and its data',
+    updated: 'Updated on 25 December 2026',
+    intro:
+      'This page explains how to delete a WebWallet account with all its data, or only the data — on the website or in the Android app — and what exactly is deleted.',
+    sections: [
+      {
+        title: 'How to delete the account',
+        items: [
+          'Sign in on the website wallet.andrew-dev.org or in the WebWallet app for Android.',
+          'Open Settings → Data and press "Delete account".',
+          'Confirm with your password (or your email address, if you only sign in with Google) and the two-factor code, if two-factor authentication is on.',
+          'The account is blocked at once, you are signed out on all devices, and an email arrives with a link to cancel the deletion.',
+        ],
+      },
+      {
+        title: 'If you cannot sign in',
+        paragraphs: [
+          `Write to ${CONTACT} from the email address the account is registered with, and we will delete it at your request.`,
+        ],
+      },
+      {
+        title: 'What is deleted',
+        items: [
+          'Account data: email address, name, password (its hash), settings, the link to your Google account.',
+          'All finance data: accounts, transactions, categories, budget, goals, investments, tax settings, imported statements.',
+          'The Monobank token and the two-factor authentication secrets.',
+          'The copy of the data in the Android app is erased from the device as soon as you are signed out.',
+        ],
+      },
+      {
+        title: 'When',
+        paragraphs: [
+          'The data is erased for good 14 days after the request. Until then you can cancel: with the link in the email or by signing in again. Deleted data stays in database backups for up to 14 more days and then leaves them too.',
+          'We keep nothing else after the deletion. Server logs contain only the time and address of requests, none of your finance data.',
+        ],
+      },
+      {
+        title: 'Deleting only the data, not the account',
+        paragraphs: [
+          'To erase the finance data and keep the account, sign in on the website or in the app, open Settings → Data, press "Start over" and confirm.',
+        ],
+        items: [
+          'Deleted at once and for good: accounts, transactions, budget envelopes, payees, tags and bank connections. You can keep the categories and rules — the confirmation asks about it.',
+          'Kept: the account, the email address, the password and the settings.',
+          'Deleted data stays in database backups for up to 14 more days.',
+          'You can save a copy first: Settings → Data → Export data.',
         ],
       },
     ],

@@ -12,6 +12,7 @@ it('shows the privacy policy to anyone and switches the language', async () => {
     await screen.findByRole('heading', { level: 1, name: 'Політика конфіденційності' }),
   ).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Cookie та сховище браузера' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Застосунок для Android' })).toBeInTheDocument();
   expect(screen.getByText(/support@andrew-dev\.org/)).toBeInTheDocument();
 
   await userEvent.click(screen.getByText('ENG'));
@@ -40,4 +41,15 @@ it('mentions the terms and the policy under the registration form', async () => 
     'href',
     '/privacy',
   );
+});
+
+it('tells anyone how to delete an account', async () => {
+  mockApi(signedOut);
+  renderApp('/delete-account');
+
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Видалення акаунта й даних WebWallet' }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Що буде видалено' })).toBeInTheDocument();
+  expect(screen.getByText(/через 14 днів після запиту/)).toBeInTheDocument();
 });
