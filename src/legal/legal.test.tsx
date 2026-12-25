@@ -12,6 +12,7 @@ it('shows the privacy policy to anyone and switches the language', async () => {
     await screen.findByRole('heading', { level: 1, name: 'Політика конфіденційності' }),
   ).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Cookie та сховище браузера' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Застосунок для Android' })).toBeInTheDocument();
   expect(screen.getByText(/support@andrew-dev\.org/)).toBeInTheDocument();
 
   await userEvent.click(screen.getByText('ENG'));
