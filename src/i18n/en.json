@@ -6,6 +6,12 @@
     "save": "Save",
     "delete": "Delete",
     "retry": "Try again",
+    "pages": {
+      "first": "First page",
+      "previous": "Previous page",
+      "next": "Next page",
+      "last": "Last page"
+    },
     "deleteWarning": "This cannot be undone."
   },
   "files": {

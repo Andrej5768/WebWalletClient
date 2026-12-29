@@ -55,7 +55,7 @@ export function ColorSchemeSwitch() {
     value,
     label: (
       <Tooltip label={label} withArrow openDelay={300}>
-        <span aria-label={label} style={{ display: 'inline-flex' }}>
+        <span role="img" aria-label={label} style={{ display: 'inline-flex' }}>
           {icon}
         </span>
       </Tooltip>
