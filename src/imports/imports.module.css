@@ -1,0 +1,77 @@
+/* The cards of a bank: wide enough for five columns, the account field of a fixed width. */
+@media (min-width: 768px) {
+  .cards {
+    min-width: 860px;
+  }
+
+  .cards td:nth-of-type(2) {
+    width: 240px;
+  }
+}
+
+/*
+ * The cards of a bank on a phone: a table of five columns does not fit, so every card is a block of its own.
+ * The name with the balance in the bank, under them the account it goes to, then the state when there is one.
+ * The balance in the ledger is left out: where the two differ the state says by how much.
+ */
+@media (max-width: 767.98px) {
+  .cards,
+  .cards tbody {
+    display: block;
+  }
+
+  .cards thead {
+    display: none;
+  }
+
+  .cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 12px 0;
+  }
+
+  .cards td {
+    display: block;
+    padding: 0;
+  }
+
+  .cards td:nth-of-type(1) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .cards td:nth-of-type(1) > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cards td:nth-of-type(1) > :last-child {
+    flex-shrink: 0;
+  }
+
+  .cards td:nth-of-type(3),
+  .cards td:empty {
+    display: none;
+  }
+
+  .cards td:nth-of-type(1) {
+    grid-area: 1 / 1;
+  }
+
+  .cards td:nth-of-type(4) {
+    grid-area: 1 / 2;
+  }
+
+  .cards td:nth-of-type(2) {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  .cards td:nth-of-type(5) {
+    grid-area: 3 / 1 / auto / -1;
+  }
+}

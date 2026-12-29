@@ -31,6 +31,7 @@ import { ScheduleFields } from './ScheduleFields';
 import { useCountdown } from './sync';
 import { SyncNowButton } from './SyncNowButton';
 import { selectableAccounts } from '../lib/accounts';
+import classes from './imports.module.css';
 
 export function MonobankSection({
   connectOpen,
@@ -176,7 +177,7 @@ export function MonobankSection({
           </Card>
 
           <div style={{ overflowX: 'auto' }}>
-            <Table verticalSpacing="sm" miw={860}>
+            <Table verticalSpacing="sm" className={classes.cards}>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t('imports.monobank.columns.card')}</Table.Th>
@@ -202,7 +203,7 @@ export function MonobankSection({
                           {link.currency}
                         </Badge>
                       </Table.Td>
-                      <Table.Td w={240}>
+                      <Table.Td>
                         <Select
                           size="xs"
                           aria-label={t('imports.monobank.linkOf', { name: link.title })}
@@ -225,11 +226,8 @@ export function MonobankSection({
                         {link.bankBalance != null ? formatMoney(link.bankBalance, link.currency) : '—'}
                       </Table.Td>
                       <Table.Td>
-                        {link.accountId == null ? (
-                          <Text size="sm" c="dimmed">
-                            {t('imports.monobank.notSynced')}
-                          </Text>
-                        ) : difference !== 0 ? (
+                        {/* A card that goes nowhere says so in its account field, once */}
+                        {link.accountId == null ? null : difference !== 0 ? (
                           <Stack gap={2}>
                             <Badge
                               color="yellow"

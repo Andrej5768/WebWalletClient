@@ -1,3 +1,25 @@
+/* The number is measured against the width its card gives it, whatever the grid. */
+.measure {
+  container-type: inline-size;
+}
+
+/*
+ * A key number stays on one line. A digit of the tabular face takes about 0.6 of the size, so the width of the card
+ * divided by the number of characters gives the size at which the number still fits; below the floor it wraps.
+ */
+.value {
+  --figure-size: 16px;
+  font-size: clamp(13px, calc(100cqi / (var(--figure-chars) * 0.6)), var(--figure-size));
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48em) {
+  .value {
+    --figure-size: 22px;
+  }
+}
+
 .bar {
   position: relative;
   background: var(--ww-subtle);

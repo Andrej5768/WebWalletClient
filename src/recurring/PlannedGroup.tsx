@@ -174,7 +174,7 @@ function OccurrenceRow({
       </div>
       <Group gap={6} wrap="wrap">
         {!transfer && (
-          <Text size="sm" c="dimmed" truncate maw="100%">
+          <Text size="sm" c="dimmed" truncate maw="100%" className={classes.account}>
             {accountName}
           </Text>
         )}

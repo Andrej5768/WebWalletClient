@@ -1,4 +1,5 @@
 import { Card, Text, Tooltip } from '@mantine/core';
+import type { ReactNode } from 'react';
 import { formatMoney } from '../lib/money';
 import { useCountUp } from '../lib/motion';
 import classes from './Figure.module.css';
@@ -12,6 +13,33 @@ export function Counted({ value, format }: { value: number; format: (value: numb
       <span aria-hidden>{format(shown)}</span>
       <span className={classes.spoken}>{format(value)}</span>
     </>
+  );
+}
+
+/**
+ * The key number of a card, on one line: the size follows the length of `text`, the final value, so a long amount
+ * gets smaller instead of breaking. `children` replace what is drawn (a number on its way to the value).
+ */
+export function FigureValue({
+  text,
+  className,
+  children,
+}: {
+  text: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={classes.measure}>
+      <Text
+        className={`num ${classes.value} ${className ?? ''}`}
+        fw={600}
+        mt={4}
+        style={{ '--figure-chars': Math.max(1, text.length) }}
+      >
+        {children ?? text}
+      </Text>
+    </div>
   );
 }
 
@@ -44,21 +72,15 @@ export function Figure({
       : amount !== undefined && currency
         ? { value: amount, format: (shown: number) => formatMoney(shown, currency) }
         : null;
+  const written = counted ? counted.format(counted.value) : (value ?? '');
   return (
     <Card withBorder radius="md" padding="md">
       <Text size="xs" c="dimmed" fw={500}>
         {label}
       </Text>
-      {/* Smaller on a phone, and a long amount breaks rather than being cut off. */}
-      <Text
-        className={`num ${className ?? ''}`}
-        fz={{ base: 18, sm: 22 }}
-        fw={600}
-        mt={4}
-        style={{ overflowWrap: 'anywhere' }}
-      >
+      <FigureValue text={written} className={className}>
         {counted ? <Counted value={counted.value} format={counted.format} /> : value}
-      </Text>
+      </FigureValue>
       {note && (
         <Text size="xs" c="dimmed" mt={2}>
           {note}

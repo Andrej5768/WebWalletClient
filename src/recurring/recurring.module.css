@@ -113,7 +113,12 @@
     grid-row: 2;
   }
 
-  .row > :nth-child(3):empty {
+  /* As in the feed, the account gives way; the line stays only for a state or an action of the payment */
+  .account {
+    display: none;
+  }
+
+  .row > :nth-child(3):not(:has(> :not(.account))) {
     display: none;
   }
 }
