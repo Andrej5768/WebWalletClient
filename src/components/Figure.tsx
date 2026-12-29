@@ -1,5 +1,5 @@
 import { Card, Text, Tooltip } from '@mantine/core';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { formatMoney } from '../lib/money';
 import { useCountUp } from '../lib/motion';
 import classes from './Figure.module.css';
@@ -31,14 +31,12 @@ export function FigureValue({
 }) {
   return (
     <div className={classes.measure}>
-      <Text
+      <div
         className={`num ${classes.value} ${className ?? ''}`}
-        fw={600}
-        mt={4}
-        style={{ '--figure-chars': Math.max(1, text.length) }}
+        style={{ '--figure-chars': Math.max(1, text.length) } as CSSProperties}
       >
         {children ?? text}
-      </Text>
+      </div>
     </div>
   );
 }

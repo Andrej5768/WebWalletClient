@@ -69,9 +69,16 @@ function ForecastChartView({ forecast, minimum }: { forecast: Forecast; minimum:
   if (!first || !last || !todayDay) return null;
   const currency = forecast.currency;
   const mid = (chart.hi + chart.lo) / 2;
-  // As few digits as tell the three marks of the axis apart: "1 млн" three times says nothing
+  // As few digits as tell the three marks of the axis apart ("1 млн" three times says nothing), the same for all
   const short = [0, 1, 2]
-    .map((digits) => new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: digits }))
+    .map(
+      (digits) =>
+        new Intl.NumberFormat(locale(), {
+          notation: 'compact',
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        }),
+    )
     .find(
       (format, index, all) =>
         index === all.length - 1 ||
@@ -125,7 +132,12 @@ function ForecastChartView({ forecast, minimum }: { forecast: Forecast; minimum:
                 y2={chart.y(value)}
                 className={classes.grid}
               />
-              <text x={plot.left - 8} y={chart.y(value) + 3} textAnchor="end" className={classes.axis}>
+              <text
+                x={plot.left - 8}
+                y={chart.y(value) + 3}
+                textAnchor="end"
+                className={`${classes.axis} ${classes.mark}`}
+              >
                 {short.format(value)}
               </text>
             </g>
