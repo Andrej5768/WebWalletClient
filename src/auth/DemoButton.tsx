@@ -34,7 +34,7 @@ export function DemoButton({ hint = false, size = 'md' }: { hint?: boolean; size
   return (
     <Stack gap={4}>
       <Button
-        variant="light"
+        variant="default"
         size={size}
         leftSection={<FlaskConical size={16} />}
         loading={starting}

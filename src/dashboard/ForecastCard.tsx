@@ -68,8 +68,15 @@ function ForecastChartView({ forecast, minimum }: { forecast: Forecast; minimum:
   const todayDay = days[chart.todayIndex];
   if (!first || !last || !todayDay) return null;
   const currency = forecast.currency;
-  const short = new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 0 });
   const mid = (chart.hi + chart.lo) / 2;
+  // As few digits as tell the three marks of the axis apart: "1 млн" three times says nothing
+  const short = [0, 1, 2]
+    .map((digits) => new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: digits }))
+    .find(
+      (format, index, all) =>
+        index === all.length - 1 ||
+        new Set([chart.hi, mid, chart.lo].map((value) => format.format(value))).size === 3,
+    )!;
   const lowest = forecast.lowest;
   const dips = minimum != null && lowest != null && lowest.balance < minimum;
   const todayX = chart.x(chart.todayIndex);

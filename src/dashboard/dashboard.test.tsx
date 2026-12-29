@@ -58,5 +58,5 @@ it('shows the month figures, envelopes, recent transactions and bank differences
   expect(plain(within(main).getByText(/52\s000,00/).textContent)).toBe('52 000,00 ₴');
   expect(within(main).getByText('Заощаджено 64% доходу')).toBeInTheDocument();
   expect(within(main).getByText('Кафе')).toBeInTheDocument();
-  expect(await within(main).findByText(/Розбіжність із банком: Чорна картка/)).toBeInTheDocument();
+  expect(await within(main).findByText('Розбіжність із банком на 1 рахунку')).toBeInTheDocument();
 });

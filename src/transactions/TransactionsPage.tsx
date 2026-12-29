@@ -86,6 +86,7 @@ export function TransactionsPage() {
   const editing = onPage ?? loaded.data ?? null;
   const editMissing = editId !== null && loaded.isSuccess && loaded.data === null;
 
+  const failed = transactions.isError && !transactions.data;
   const total = transactions.data?.totalItems ?? 0;
   const days = groupByDay(transactions.data?.items ?? []);
 
@@ -153,7 +154,8 @@ export function TransactionsPage() {
           <Title order={1} size="h2">
             {t('nav.transactions')}
           </Title>
-          <Text c="dimmed">{t('transactions.count', { count: total })}</Text>
+          {/* The count only once it is known: a failed or a pending request has not found zero */}
+          {transactions.data && <Text c="dimmed">{t('transactions.count', { count: total })}</Text>}
         </Stack>
         <Group gap="xs">
           <Button variant="default" leftSection={<Repeat size={16} />} onClick={() => openRecurring('list')}>
@@ -173,88 +175,93 @@ export function TransactionsPage() {
       <QueryError error={transactions.error} onRetry={() => void transactions.refetch()} />
       {editMissing && <QueryError error={{ detail: t('transactions.notFound') }} />}
 
-      <Card withBorder radius="md" p={0} style={{ overflowX: 'auto' }}>
-        <div className={classes.list}>
-          {transactions.isLoading && <Skeleton height={240} m="md" />}
-          {showPlanned && (
-            <PlannedGroup
-              occurrences={planned}
-              accountsById={accountsById}
-              categoriesById={categoriesById}
-              onConfirm={(occurrence) =>
-                occurrence.variableAmount ? setConfirmFor(occurrence) : confirm.mutate({ occurrence })
-              }
-              onLink={setLinkFor}
-              onEditSeries={(id) => openRecurring(id)}
-              busy={(occurrence) =>
-                confirm.isPending &&
-                confirm.variables?.occurrence.recurringId === occurrence.recurringId &&
-                confirm.variables.occurrence.date === occurrence.date
-              }
-            />
-          )}
-          {transactions.isSuccess && days.length === 0 && (
-            <Stack align="center" gap={6} py={48}>
-              <Text fw={500}>{t('transactions.empty.title')}</Text>
-              <Text size="sm" c="dimmed">
-                {t('transactions.empty.text')}
-              </Text>
-            </Stack>
-          )}
-          {days.map((day) => (
-            <div key={day.date}>
-              <div className={classes.day}>
-                <span>{dayLabel(day.date)}</span>
-                <span className="num muted">
-                  {day.totals
-                    .map((item) => formatMoney(item.amount, item.currency, { signed: true }))
-                    .join(' · ')}
-                </span>
-              </div>
-              {day.transactions.map((transaction) => (
-                <TransactionRow
-                  key={transaction.id}
-                  transaction={transaction}
-                  category={displayCategory(transaction, categoriesById)}
-                  categories={categories.data ?? []}
-                  accountName={accountsById.get(transaction.accountId)?.name}
-                  toAccountName={
-                    transaction.toAccountId ? accountsById.get(transaction.toAccountId)?.name : undefined
-                  }
-                  debt={debtDirection(transaction, debtAccounts)}
-                  tags={transaction.tagIds.map((id) => tagsById.get(id)).filter((tag) => tag !== undefined)}
-                  onOpen={() => update({ edit: String(transaction.id), new: null, page: params.get('page') })}
-                  onCategorize={(categoryId) => recategorize.mutate({ transaction, categoryId })}
-                />
-              ))}
-              {pairsOf(day.date).map((pair) => (
-                <PairHint
-                  key={`${pair.expenseId}-${pair.incomeId}`}
-                  pair={pair}
-                  names={[accountOf(pair.expenseId), accountOf(pair.incomeId)]}
-                />
-              ))}
-            </div>
-          ))}
-          {(transactions.data?.totalPages ?? 0) > 1 && (
-            <Group justify="space-between" px="md" py="sm" className={classes.footer}>
-              <Text size="xs" c="dimmed">
-                {t('transactions.shown', {
-                  from: (page - 1) * PAGE_SIZE + 1,
-                  to: Math.min(page * PAGE_SIZE, total),
-                  total,
-                })}
-              </Text>
-              <Pagination
-                size="sm"
-                total={transactions.data?.totalPages ?? 1}
-                value={page}
-                onChange={(value) => update({ page: value === 1 ? null : String(value) })}
+      {/* Without the operations there is nothing to list: the error above says so */}
+      {!failed && (
+        <Card withBorder radius="md" p={0} style={{ overflowX: 'auto' }}>
+          <div className={classes.list}>
+            {transactions.isLoading && <Skeleton height={240} m="md" />}
+            {showPlanned && (
+              <PlannedGroup
+                occurrences={planned}
+                accountsById={accountsById}
+                categoriesById={categoriesById}
+                onConfirm={(occurrence) =>
+                  occurrence.variableAmount ? setConfirmFor(occurrence) : confirm.mutate({ occurrence })
+                }
+                onLink={setLinkFor}
+                onEditSeries={(id) => openRecurring(id)}
+                busy={(occurrence) =>
+                  confirm.isPending &&
+                  confirm.variables?.occurrence.recurringId === occurrence.recurringId &&
+                  confirm.variables.occurrence.date === occurrence.date
+                }
               />
-            </Group>
-          )}
-        </div>
-      </Card>
+            )}
+            {transactions.isSuccess && days.length === 0 && (
+              <Stack align="center" gap={6} py={48}>
+                <Text fw={500}>{t('transactions.empty.title')}</Text>
+                <Text size="sm" c="dimmed">
+                  {t('transactions.empty.text')}
+                </Text>
+              </Stack>
+            )}
+            {days.map((day) => (
+              <div key={day.date}>
+                <div className={classes.day}>
+                  <span>{dayLabel(day.date)}</span>
+                  <span className="num muted">
+                    {day.totals
+                      .map((item) => formatMoney(item.amount, item.currency, { signed: true }))
+                      .join(' · ')}
+                  </span>
+                </div>
+                {day.transactions.map((transaction) => (
+                  <TransactionRow
+                    key={transaction.id}
+                    transaction={transaction}
+                    category={displayCategory(transaction, categoriesById)}
+                    categories={categories.data ?? []}
+                    accountName={accountsById.get(transaction.accountId)?.name}
+                    toAccountName={
+                      transaction.toAccountId ? accountsById.get(transaction.toAccountId)?.name : undefined
+                    }
+                    debt={debtDirection(transaction, debtAccounts)}
+                    tags={transaction.tagIds.map((id) => tagsById.get(id)).filter((tag) => tag !== undefined)}
+                    onOpen={() =>
+                      update({ edit: String(transaction.id), new: null, page: params.get('page') })
+                    }
+                    onCategorize={(categoryId) => recategorize.mutate({ transaction, categoryId })}
+                  />
+                ))}
+                {pairsOf(day.date).map((pair) => (
+                  <PairHint
+                    key={`${pair.expenseId}-${pair.incomeId}`}
+                    pair={pair}
+                    names={[accountOf(pair.expenseId), accountOf(pair.incomeId)]}
+                  />
+                ))}
+              </div>
+            ))}
+            {(transactions.data?.totalPages ?? 0) > 1 && (
+              <Group justify="space-between" px="md" py="sm" className={classes.footer}>
+                <Text size="xs" c="dimmed">
+                  {t('transactions.shown', {
+                    from: (page - 1) * PAGE_SIZE + 1,
+                    to: Math.min(page * PAGE_SIZE, total),
+                    total,
+                  })}
+                </Text>
+                <Pagination
+                  size="sm"
+                  total={transactions.data?.totalPages ?? 1}
+                  value={page}
+                  onChange={(value) => update({ page: value === 1 ? null : String(value) })}
+                />
+              </Group>
+            )}
+          </div>
+        </Card>
+      )}
 
       {(params.get('new') || editing) && (
         <TransactionDrawer

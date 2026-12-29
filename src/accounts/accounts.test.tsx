@@ -201,3 +201,22 @@ it('counts the accounts that do not fit under the menu', async () => {
 
   expect(await screen.findByRole('link', { name: 'ще 2' })).toHaveAttribute('href', '/accounts');
 });
+
+it('does not report an empty list when the accounts did not load', async () => {
+  mockApi({
+    ...signedInApi,
+    'GET /api/v1/accounts': () => json({ detail: 'Сервер недоступний' }, 500),
+    'GET /api/v1/banks/monobank': () => json(monobank),
+    'GET /api/v1/categories': () => json([]),
+    'GET /api/v1/payees': () => json([]),
+    'GET /api/v1/tags': () => json([]),
+  });
+  renderApp('/accounts');
+
+  const main = await screen.findByRole('main');
+  expect(await within(main).findByRole('button', { name: 'Спробувати ще раз' })).toBeInTheDocument();
+  expect(within(main).queryByText('Рахунків ще немає')).not.toBeInTheDocument();
+  expect(within(main).queryByText(/0 рахунків/)).not.toBeInTheDocument();
+  // The debts counted from the accounts are unknown, not zero
+  expect(within(main).getAllByText('—').length).toBeGreaterThanOrEqual(2);
+});

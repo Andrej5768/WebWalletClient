@@ -138,7 +138,7 @@ it('shows the free money, the planned income and overspending of the selected mo
 
   expect(plain((await screen.findByText(/4\s250,00/)).textContent)).toBe('4 250,00 ₴');
   expect(screen.getByText(/план 20\s000,00/)).toBeInTheDocument();
-  expect(screen.getByText(/Перевитрата: Кафе/)).toBeInTheDocument();
+  expect(screen.getByText(/Перевитрата в 1 категорії: /)).toBeInTheDocument();
 });
 
 it('shows the income of the table and names the money moved off the budget and spent without a category', async () => {

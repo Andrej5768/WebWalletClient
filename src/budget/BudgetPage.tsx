@@ -187,15 +187,23 @@ export function BudgetPage() {
       <UnconvertedAlert currencies={budget.data?.unconvertedCurrencies} />
       {overspent.length > 0 && (
         <Alert color="red" variant="light" icon={<TriangleAlert size={18} />}>
-          <Group justify="space-between" wrap="wrap" gap="sm">
+          {/* One line: the categories and their amounts are the red rows of the table below */}
+          <Group justify="space-between" wrap="nowrap" gap="sm">
             <Text size="sm">
               {t('budget.overspent', {
-                names: overspent
-                  .map((row) => `${row.name} ${formatMoney(row.available, currency)}`)
-                  .join(', '),
+                count: overspent.length,
+                amount: formatMoney(
+                  overspent.reduce((sum, row) => sum + row.available, 0),
+                  currency,
+                ),
               })}
             </Text>
-            <Button size="xs" variant="default" onClick={() => setMoving({ to: overspent[0]!.categoryId })}>
+            <Button
+              size="xs"
+              variant="default"
+              style={{ flexShrink: 0 }}
+              onClick={() => setMoving({ to: overspent[0]!.categoryId })}
+            >
               {t('budget.cover')}
             </Button>
           </Group>

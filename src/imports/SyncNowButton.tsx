@@ -2,7 +2,7 @@ import { Button, type ButtonProps } from '@mantine/core';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Connection } from './api';
-import { useSyncNow } from './sync';
+import { syncWaitLabel, useSyncNow } from './sync';
 
 /** Asks Monobank for the operations now; counts down the minute the bank wants between requests. */
 export function SyncNowButton({ connection, ...props }: ButtonProps & { connection?: Connection | null }) {
@@ -21,7 +21,7 @@ export function SyncNowButton({ connection, ...props }: ButtonProps & { connecti
       {inProgress
         ? t('imports.monobank.syncing')
         : waitSeconds > 0
-          ? t('imports.monobank.syncIn', { seconds: waitSeconds })
+          ? syncWaitLabel(t, waitSeconds)
           : t('imports.monobank.syncNow')}
     </Button>
   );

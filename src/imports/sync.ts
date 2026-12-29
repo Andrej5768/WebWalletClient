@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { useEffect, useSyncExternalStore } from 'react';
 import { api } from '../api/client';
 import { check } from '../api/http';
@@ -27,6 +28,13 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 export function useCountdown(moment?: string | null): number {
   const now = useSyncExternalStore(subscribe, nowSeconds, nowSeconds);
   return moment ? Math.max(0, Math.ceil(new Date(moment).getTime() / 1000 - now)) : 0;
+}
+
+/** The wait as a person reads it: seconds under a minute, whole minutes above. */
+export function syncWaitLabel(t: TFunction, seconds: number): string {
+  return seconds < 60
+    ? t('imports.monobank.syncIn', { seconds })
+    : t('imports.monobank.syncInMinutes', { minutes: Math.ceil(seconds / 60) });
 }
 
 /**

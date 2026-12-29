@@ -8,7 +8,7 @@ import { flatEnvelopes, monthProgress, spentShare } from '../budget/model';
 import { Amount } from '../components/Amount';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { QueryError } from '../components/feedback';
-import { Figure, ShareBar } from '../components/Figure';
+import { Figure, FigureValue, ShareBar } from '../components/Figure';
 import { formatMonthTitle } from '../lib/format';
 import { formatMoney } from '../lib/money';
 import { mantineColor } from '../lib/palette';
@@ -42,6 +42,7 @@ export function DashboardPage() {
     .sort((a, b) => a.available - b.available)
     .slice(0, 6);
   const differences = (monobank.data?.accounts ?? []).filter((link) => (link.difference ?? 0) !== 0);
+  const free = summary.data?.readyToAssign ?? 0;
   const error = summary.error ?? monthly.error ?? spending.error ?? budget.error ?? recent.error;
 
   return (
@@ -81,36 +82,23 @@ export function DashboardPage() {
           <Text size="xs" c="dimmed" fw={500}>
             {t('budget.readyToAssign')}
           </Text>
-          <Text
-            className={`num ${(summary.data?.readyToAssign ?? 0) < 0 ? 'expense' : ''}`}
-            fz={{ base: 18, sm: 22 }}
-            style={{ overflowWrap: 'anywhere' }}
-            fw={600}
-            mt={4}
-          >
-            {formatMoney(summary.data?.readyToAssign ?? 0, currency)}
-          </Text>
-          <Text size="xs" c="dimmed" mt={2}>
-            {t('dashboard.toEnvelopes')}
-          </Text>
+          <FigureValue text={formatMoney(free, currency)} className={free < 0 ? 'expense' : undefined} />
+          {/* What to do with the number: nothing when the plan equals the income */}
+          {free !== 0 && (
+            <Text size="xs" c="dimmed" mt={2}>
+              {t(free > 0 ? 'dashboard.toEnvelopes' : 'dashboard.planOverIncome')}
+            </Text>
+          )}
         </Card>
       </SimpleGrid>
 
       {differences.length > 0 && (
         <Alert color="yellow" variant="light" icon={<TriangleAlert size={18} />}>
-          <Group justify="space-between" wrap="wrap" gap="sm">
-            <Text size="sm">
-              {t('dashboard.monobankDifference', {
-                names: differences
-                  .map(
-                    (link) =>
-                      `${link.accountName ?? link.title} ${formatMoney(link.difference ?? 0, link.currency, { signed: true })}`,
-                  )
-                  .join(', '),
-              })}
-            </Text>
-            <Button size="xs" variant="default" component={Link} to="/accounts">
-              {t('nav.accounts')}
+          {/* One line: which accounts and by how much is on the page the button opens */}
+          <Group justify="space-between" wrap="nowrap" gap="sm">
+            <Text size="sm">{t('dashboard.monobankDifference', { count: differences.length })}</Text>
+            <Button size="xs" variant="default" component={Link} to="/accounts" style={{ flexShrink: 0 }}>
+              {t('dashboard.reviewDifference')}
             </Button>
           </Group>
         </Alert>

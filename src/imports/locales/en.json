@@ -38,6 +38,7 @@
       "nextSync": "Next sync: {{date}}",
       "syncNow": "Sync now",
       "syncIn": "Sync in {{seconds}} s",
+      "syncInMinutes": "Sync in {{minutes}} min",
       "syncing": "Syncing…",
       "actions": {
         "addIncome": "Add income",
