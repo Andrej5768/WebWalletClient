@@ -2229,7 +2229,7 @@ export interface paths {
         };
         /**
          * List transactions, newest first
-         * @description All given filters must match. q searches the payee name, the comment and the comments of splits, ignoring case; when it is a number (1284.50, 1284,50 or 1 284,50), transactions with this amount match too (the amount or, of a transfer, the received amount).
+         * @description All given filters must match. q searches the payee name, the comment and the comments of splits, ignoring case; when it is a number (1284.50, 1284,50 or 1 284,50), transactions with this amount match too (the amount or, of a transfer, the received amount). uncategorized=true keeps expenses and incomes with a part without a category. inBudget keeps the transactions of accounts in the budget (true) or outside it (false).
          */
         get: operations["list"];
         put?: never;
@@ -2357,6 +2357,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccountAmount: {
+            /** Format: int64 */
+            accountId: number;
+            amount: number;
+            name: string;
+        };
         AccountRequest: {
             archived?: boolean;
             creditLimit?: number;
@@ -2811,6 +2817,12 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        EnvelopeAmount: {
+            amount: number;
+            /** Format: int64 */
+            categoryId: number;
+            name: string;
+        };
         FopIncome: {
             /** Format: int64 */
             accountId: number;
@@ -3215,6 +3227,7 @@ export interface components {
             incomeCategories: components["schemas"]["IncomeRow"][];
             inflow: number;
             month: string;
+            outsidePlan: components["schemas"]["OutsidePlan"];
             plannedIncome: number;
             readyToAssign: number;
             uncategorizedIncome: number;
@@ -3314,6 +3327,13 @@ export interface components {
             type: "EXPENSE" | "INCOME" | "TRANSFER";
             variableAmount: boolean;
         };
+        OffBudgetAccount: {
+            /** Format: int64 */
+            accountId: number;
+            income: number;
+            name: string;
+            spending: number;
+        };
         OperationEdit: {
             /** Format: int64 */
             categoryId?: number | null;
@@ -3402,6 +3422,18 @@ export interface components {
             toCurrency: string | null;
             /** @enum {string} */
             type: "BUY" | "SELL" | "DIVIDEND" | "COUPON" | "FEE" | "SPLIT" | "DEPOSIT" | "WITHDRAWAL" | "EXCHANGE";
+        };
+        OutsidePlan: {
+            carriedOverspending: number;
+            movedIn: number;
+            movedInFrom: components["schemas"]["AccountAmount"][];
+            movedOut: number;
+            movedOutTo: components["schemas"]["AccountAmount"][];
+            offBudgetAccounts: components["schemas"]["OffBudgetAccount"][];
+            offBudgetIncome: number;
+            offBudgetSpending: number;
+            overspentEnvelopes: components["schemas"]["EnvelopeAmount"][];
+            uncategorizedSpending: number;
         };
         OwnInstrumentRequest: {
             /** Format: int32 */
@@ -7626,6 +7658,8 @@ export interface operations {
                 payeeId?: number;
                 tagId?: number;
                 q?: string;
+                uncategorized?: boolean;
+                inBudget?: boolean;
                 page?: number;
                 size?: number;
             };

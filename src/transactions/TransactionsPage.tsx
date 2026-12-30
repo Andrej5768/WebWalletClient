@@ -113,6 +113,8 @@ export function TransactionsPage() {
     !params.get('categoryId') &&
     !params.get('payeeId') &&
     !params.get('tagId') &&
+    !query.uncategorized &&
+    query.inBudget === undefined &&
     (!period.from || period.from <= todayIso) &&
     (!period.to || period.to >= todayIso);
   const occurrences = useOccurrences(showPlanned);

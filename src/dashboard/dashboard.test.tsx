@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { accountsSummaryOf, budgetRowOf, splitOf, transactionOf } from '../test/fixtures';
+import { accountsSummaryOf, budgetRowOf, outsidePlanOf, splitOf, transactionOf } from '../test/fixtures';
 import { currentMonth as month, json, mockApi, plain, renderApp, signedInApi } from '../test/render';
 
 it('shows the month figures, envelopes, recent transactions and bank differences', async () => {
@@ -21,6 +21,7 @@ it('shows the month figures, envelopes, recent transactions and bank differences
         activity: -2340,
         available: -340,
         unconvertedCurrencies: [],
+        outsidePlan: outsidePlanOf(),
         categories: [
           budgetRowOf({
             categoryId: 3,

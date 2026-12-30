@@ -24,7 +24,8 @@ import { assign, budgetChanged, copyPreviousMonth, useBudget } from './api';
 import { usePhone } from '../lib/usePhone';
 import { MonthList } from './MonthList';
 import { MoveMoneyModal } from './MoveMoneyModal';
-import { flatEnvelopes, parseMonth } from './model';
+import { OutsidePlan } from './OutsidePlan';
+import { flatEnvelopes, outsidePlanRows, parseMonth } from './model';
 import { assignMany, planRange, usePlan } from './plan';
 import { PlanTable } from './PlanTable';
 
@@ -46,21 +47,22 @@ export function BudgetPage() {
   const envelopes = flatEnvelopes(rows);
   const overspent = envelopes.filter((row) => row.available < 0);
   const ready = budget.data?.readyToAssign ?? 0;
-  // The card shows the income the table shows; the free money is counted from what stayed on the budget accounts,
-  // so the difference (money moved to a deposit, a broker) is named under it.
-  const movedOut = budget.data ? budget.data.income - budget.data.inflow : 0;
-  const incomeNote = [
-    budget.data?.plannedIncome
-      ? t('budget.plannedIncome', { amount: formatMoney(budget.data.plannedIncome, currency) })
-      : null,
-    movedOut > 0 ? t('budget.movedOut', { amount: formatMoney(movedOut, currency) }) : null,
-    movedOut < 0 ? t('budget.movedIn', { amount: formatMoney(-movedOut, currency) }) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  // Spending without a category is not in any envelope, so it is named apart: the card plus it gives the table total.
-  const uncategorizedSpent =
-    plan.data?.totals.find((totals) => totals.month === key)?.uncategorizedExpenses ?? 0;
+  // A server that is not updated yet sends a month without this part
+  const outside = budget.data?.outsidePlan;
+  // A minus the plan alone does not explain is explained under the plan: the hint sends there
+  const readyHint =
+    ready > 0
+      ? 'budget.readyPositive'
+      : ready === 0
+        ? 'budget.readyZero'
+        : outside && outsidePlanRows(outside).length > 0
+          ? 'budget.readyNegativeOutside'
+          : 'budget.readyNegative';
+  // The card shows the income the table shows. What else moved the free money (transfers to a deposit, spending
+  // without a category) is listed under the plan, in "Outside the plan".
+  const incomeNote = budget.data?.plannedIncome
+    ? t('budget.plannedIncome', { amount: formatMoney(budget.data.plannedIncome, currency) })
+    : undefined;
 
   const update = useMutation({
     mutationFn: ({ month, categoryId, assigned }: { month: string; categoryId: number; assigned: number }) =>
@@ -160,24 +162,23 @@ export function BudgetPage() {
             </Text>
           </Stack>
           <Text size="sm" c="dimmed" maw={460}>
-            {t(ready < 0 ? 'budget.readyNegative' : ready > 0 ? 'budget.readyPositive' : 'budget.readyZero')}
+            {t(readyHint)}
           </Text>
         </Group>
       </Card>
 
       <SimpleGrid cols={{ base: 2, lg: 4 }} spacing="sm">
-        <Figure
-          label={t('budget.inflow')}
-          value={money(budget.data?.income, currency)}
-          note={incomeNote || undefined}
-        />
+        <Figure label={t('budget.inflow')} value={money(budget.data?.income, currency)} note={incomeNote} />
         <Figure label={t('budget.assigned')} value={money(budget.data?.assigned, currency)} />
         <Figure
           label={t('budget.spent')}
           value={money(budget.data ? -budget.data.activity : undefined, currency)}
+          // The figure is the spending of the categories; the rest is a row of "Outside the plan" far below
           note={
-            uncategorizedSpent > 0
-              ? t('budget.uncategorizedSpent', { amount: formatMoney(uncategorizedSpent, currency) })
+            outside?.uncategorizedSpending
+              ? t('budget.uncategorizedSpent', {
+                  amount: formatMoney(outside.uncategorizedSpending, currency),
+                })
               : undefined
           }
         />
@@ -235,6 +236,9 @@ export function BudgetPage() {
             copyPrevious: (month) => copyPrevious.mutate(month),
           }}
         />
+      )}
+      {budget.data && outside && (
+        <OutsidePlan key={key} budget={budget.data} month={month} onOpenMonth={select} />
       )}
 
       {moving && (

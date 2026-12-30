@@ -8,7 +8,14 @@ import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
 import { createQueryClient } from '../app/queryClient';
 import { routes } from '../app/router';
 import { kyivToday } from '../lib/periods';
-import { accountsSummaryOf, dividendCalendarOf, forecastOf, historyOf, portfolioOf } from './fixtures';
+import {
+  accountsSummaryOf,
+  dividendCalendarOf,
+  forecastOf,
+  historyOf,
+  outsidePlanOf,
+  portfolioOf,
+} from './fixtures';
 import { theme } from '../theme/theme';
 
 type Handler = (request: Request) => Response | Promise<Response>;
@@ -82,6 +89,7 @@ const emptyBudget = {
   uncategorizedIncome: 0,
   incomeCategories: [],
   unconvertedCurrencies: [],
+  outsidePlan: outsidePlanOf(),
 };
 
 const emptyForecast = forecastOf({ today: kyivToday().format('YYYY-MM-DD') });

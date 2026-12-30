@@ -27,6 +27,8 @@ export function useTransactionFilters(): TransactionFilters {
   });
   const page = intParam(params, 'page') ?? 1;
   const type = TYPES.find((value) => value === params.get('type'));
+  // Set by the links of the budget only: the filter bar shows them as chips to remove, not as fields
+  const inBudget = params.get('inBudget');
 
   const update = (changes: ParamChanges) =>
     setParams('page' in changes ? changes : { ...changes, page: null });
@@ -44,6 +46,8 @@ export function useTransactionFilters(): TransactionFilters {
       payeeId: intParam(params, 'payeeId'),
       tagId: intParam(params, 'tagId'),
       type,
+      uncategorized: params.get('uncategorized') === '1' ? true : undefined,
+      inBudget: inBudget === 'true' ? true : inBudget === 'false' ? false : undefined,
       q: params.get('q')?.trim() || undefined,
       page: page - 1,
       size: PAGE_SIZE,

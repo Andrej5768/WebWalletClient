@@ -12,6 +12,11 @@ export function formatMonthLong(date: dayjs.Dayjs): string {
   return date.toDate().toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
 }
 
+/** "жовтень" / "October": the name of a month on its own, as the language writes it inside a sentence. */
+export function formatMonthName(date: dayjs.Dayjs): string {
+  return date.toDate().toLocaleDateString(locale(), { month: 'long' });
+}
+
 /**
  * "Жовтень 2026 р." / "October 2026": a month as a title. Only the first letter of the text is capitalized (CSS
  * `text-transform: capitalize` would also turn "р." into "Р.").

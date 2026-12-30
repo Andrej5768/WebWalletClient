@@ -15,7 +15,7 @@ import {
 } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { useDebouncedValue, useHotkeys, useOs } from '@mantine/hooks';
-import { ListFilter, Search } from 'lucide-react';
+import { ListFilter, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccounts, useCategories, usePayees, useTags } from '../api/queries';
@@ -34,7 +34,7 @@ const FILTER_KEYS = ['accountId', 'categoryId', 'payeeId', 'tagId', 'type'];
 /** Period presets, search (hidden until asked for) and filters (folded away until asked for). */
 export function TransactionFiltersBar({ filters }: { filters: TransactionFilters }) {
   const { t } = useTranslation();
-  const { params, preset, period, update } = filters;
+  const { params, preset, period, query, update } = filters;
   const accounts = useAccounts();
   const categories = useCategories();
   const payees = usePayees();
@@ -66,6 +66,13 @@ export function TransactionFiltersBar({ filters }: { filters: TransactionFilters
     [tags.data],
   );
   const [filtersOpen, setFiltersOpen] = useState(activeFilters > 0);
+  // What a link of the budget narrowed the feed by: no field of the panel sets these, so each is a chip that says
+  // why the list is shorter and takes the filter away.
+  const chips = [
+    query.uncategorized ? { key: 'uncategorized', label: t('transactions.uncategorized') } : null,
+    query.inBudget === true ? { key: 'inBudget', label: t('transactions.filters.inBudget') } : null,
+    query.inBudget === false ? { key: 'inBudget', label: t('transactions.filters.offBudget') } : null,
+  ].filter((chip) => chip !== null);
 
   // The debounced text goes to the URL, which also brings the feed back to the first page.
   useEffect(() => {
@@ -170,6 +177,22 @@ export function TransactionFiltersBar({ filters }: { filters: TransactionFilters
             )}
           </Group>
         </Group>
+        {chips.length > 0 && (
+          <Group gap="xs" wrap="wrap">
+            {chips.map((chip) => (
+              <Button
+                key={chip.key}
+                variant="light"
+                size="compact-sm"
+                rightSection={<X size={14} aria-hidden />}
+                aria-label={t('transactions.filters.remove', { name: chip.label })}
+                onClick={() => update({ [chip.key]: null })}
+              >
+                {chip.label}
+              </Button>
+            ))}
+          </Group>
+        )}
         {/* A fade, not a height animation: growing the panel would move the long feed below on every frame */}
         <Transition mounted={filtersOpen} transition="fade" duration={150}>
           {(style) => (

@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
-import { capitalize, formatDay, formatDayShort, formatMonthTitle } from './format';
+import i18n from '../i18n';
+import { capitalize, formatDay, formatDayShort, formatMonthName, formatMonthTitle } from './format';
 import { kyivToday } from './periods';
 import { formatMoney, formatQuantity } from './money';
 import { plain } from '../test/render';
@@ -7,6 +8,12 @@ import { plain } from '../test/render';
 it('capitalizes only the first letter of a month title', () => {
   expect(plain(formatMonthTitle(dayjs('2026-10-01')))).toBe('Жовтень 2026 р.');
   expect(capitalize('жовт. 26')).toBe('Жовт. 26');
+});
+
+it('names a month on its own as the language writes it in a sentence', async () => {
+  expect(formatMonthName(dayjs('2026-10-01'))).toBe('жовтень');
+  await i18n.changeLanguage('en');
+  expect(formatMonthName(dayjs('2026-10-01'))).toBe('October');
 });
 
 it('shows the year of a day only when it is not the current one', () => {

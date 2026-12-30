@@ -137,6 +137,52 @@ it('sends the current month and the search query to the API', async () => {
   });
 });
 
+it('sends the filters of a link from the budget and lets each be removed', async () => {
+  const requests = api();
+  const feed = () =>
+    new URL(
+      requests.filter((request) => new URL(request.url).pathname === '/api/v1/transactions').at(-1)!.url,
+    ).searchParams;
+  const router = renderApp(
+    '/transactions?period=custom&from=2026-10-01&to=2026-10-31&type=EXPENSE&uncategorized=1&inBudget=true',
+  );
+
+  const uncategorized = await screen.findByRole('button', { name: 'Прибрати фільтр: Без категорії' });
+  expect(screen.getByRole('button', { name: 'Прибрати фільтр: Бюджетні рахунки' })).toBeInTheDocument();
+  expect(Object.fromEntries(feed())).toMatchObject({
+    from: '2026-10-01',
+    to: '2026-10-31',
+    type: 'EXPENSE',
+    uncategorized: 'true',
+    inBudget: 'true',
+  });
+
+  await userEvent.click(uncategorized);
+
+  await waitFor(() => expect(feed().has('uncategorized')).toBe(false));
+  expect(feed().get('inBudget')).toBe('true');
+  expect(screen.queryByRole('button', { name: 'Прибрати фільтр: Без категорії' })).not.toBeInTheDocument();
+  expect(router.state.location.search).not.toContain('uncategorized');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Скинути' }));
+
+  await waitFor(() => expect(feed().has('inBudget')).toBe(false));
+  expect(screen.queryByRole('button', { name: /Прибрати фільтр/ })).not.toBeInTheDocument();
+  expect(router.state.location.search).toBe('');
+});
+
+it('names the accounts outside the budget a link narrowed the feed to', async () => {
+  const requests = api();
+  renderApp('/transactions?inBudget=false');
+
+  expect(
+    await screen.findByRole('button', { name: 'Прибрати фільтр: Рахунки поза бюджетом' }),
+  ).toBeInTheDocument();
+  const last = new URL(requests.filter((request) => request.url.includes('/transactions?')).at(-1)!.url);
+  expect(last.searchParams.get('inBudget')).toBe('false');
+  expect(last.searchParams.has('uncategorized')).toBe(false);
+});
+
 it('categorizes an uncategorized transaction from the row', async () => {
   const requests = api({ 'PUT /api/v1/transactions/101': () => json({ id: 101 }) });
   renderApp('/transactions');

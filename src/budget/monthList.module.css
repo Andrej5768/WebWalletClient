@@ -20,6 +20,68 @@
   border-top: 1px solid var(--ww-border);
 }
 
+/* The heading of a card with its note: the note goes under the title where the two do not fit one line. */
+.heading {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+/* A line of the "Outside the plan" cards: a name with its sum and room for a chevron, tall enough for a thumb. */
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--ww-border);
+}
+
+/* A line that opens something: the whole of it is the target. */
+.action:hover {
+  background: var(--ww-subtle);
+}
+
+.lineBody {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The chevron of a line; a line that opens nothing keeps its place empty, so the sums stay in one column. */
+.lineIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ww-muted);
+}
+
+/* A name and its sum on one line while both fit; otherwise the sum goes under the name, at the end of the line. */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
+.pairName {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Two sums of one line (the income and the spending of an account) part the same way: whole, never inside a number. */
+.pairSum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: 12px;
+  max-width: 100%;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
 .nested {
   padding-left: 26px;
 }

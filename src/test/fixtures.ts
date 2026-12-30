@@ -98,6 +98,23 @@ export function transactionOf(
   } as Schemas['TransactionResponse'];
 }
 
+/** A month in which nothing happened outside the plan. */
+export function outsidePlanOf(overrides: Partial<Schemas['OutsidePlan']> = {}): Schemas['OutsidePlan'] {
+  return {
+    uncategorizedSpending: 0,
+    movedOut: 0,
+    movedOutTo: [],
+    movedIn: 0,
+    movedInFrom: [],
+    carriedOverspending: 0,
+    overspentEnvelopes: [],
+    offBudgetIncome: 0,
+    offBudgetSpending: 0,
+    offBudgetAccounts: [],
+    ...overrides,
+  };
+}
+
 export function budgetRowOf(overrides: Partial<Schemas['CategoryRow']> = {}): Schemas['CategoryRow'] {
   const row = {
     categoryId: 1,

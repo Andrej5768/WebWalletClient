@@ -466,6 +466,7 @@ export const summary: Schemas['AccountSummaryResponse'] = {
 
 // Reports are counted from the same transactions, so the figures of the overview agree with the feed.
 
+const accountName = (accountId: number) => accounts.find((item) => item.id === accountId)?.name ?? '';
 const flat = categories.flatMap((item) => [item, ...item.children]);
 const nameOf = (categoryId: number) => flat.find((item) => item.id === categoryId)?.name ?? '';
 
@@ -662,6 +663,60 @@ export function budgetMonth(month: string): Schemas['MonthResponse'] {
     readyToAssign: summary.readyToAssign,
     uncategorizedIncome: earned.uncategorized,
     unconvertedCurrencies: [],
+    outsidePlan: outsidePlan(
+      spent.uncategorized,
+      round(earned.total - assigned - spent.uncategorized - summary.readyToAssign),
+    ),
+  };
+}
+
+/**
+ * What a month holds outside its plan: transfers to the jars, the deposits and the broker and back, overspending
+ * brought from the month before, and the accounts outside the budget, with the longest names and both ends of the
+ * amounts. `unplanned` is what the free money of the month lacks besides its plan and the spending without a
+ * category: the transfers are sized so that the rows of the card add up to the figure above them.
+ */
+function outsidePlan(uncategorizedSpending: number, unplanned: number): Schemas['OutsidePlan'] {
+  const moved = (accountId: number, amount: number) => ({ accountId, name: accountName(accountId), amount });
+  const turned = (accountId: number, income: number, spending: number) => ({
+    accountId,
+    name: accountName(accountId),
+    income,
+    spending,
+  });
+  const sum = <T>(items: T[], pick: (item: T) => number) =>
+    round(items.reduce((total, item) => total + pick(item), 0));
+  const overspentEnvelopes = [
+    { categoryId: 301, name: nameOf(301), amount: 1284.5 },
+    { categoryId: 402, name: nameOf(402), amount: 0.01 },
+  ];
+  const carriedOverspending = sum(overspentEnvelopes, (item) => item.amount);
+  const out = [moved(12, 15000), moved(11, 4000), moved(17, 2500), moved(18, 1200.5), moved(14, 800)];
+  // unplanned = moved out - moved in + carried overspending: the deposit takes or gives what is left
+  const rest = round(unplanned - carriedOverspending - sum(out, (item) => item.amount));
+  const movedOutTo = [moved(13, Math.max(40000, rest)), ...out];
+  const movedInFrom = rest < 40000 ? [moved(14, round(40000 - rest))] : [];
+  const offBudgetAccounts = [
+    turned(13, 1234567.89, 1180000),
+    turned(17, 3120.4, 412),
+    turned(15, 0, 9800),
+    turned(12, 151.3, 0),
+    turned(11, 64.2, 0),
+    turned(18, 412.75, 86.4),
+    turned(14, 17.43, 0),
+    turned(16, 0, 0.01),
+  ];
+  return {
+    uncategorizedSpending,
+    movedOut: sum(movedOutTo, (item) => item.amount),
+    movedOutTo,
+    movedIn: sum(movedInFrom, (item) => item.amount),
+    movedInFrom,
+    carriedOverspending,
+    overspentEnvelopes,
+    offBudgetIncome: sum(offBudgetAccounts, (item) => item.income),
+    offBudgetSpending: sum(offBudgetAccounts, (item) => item.spending),
+    offBudgetAccounts,
   };
 }
 

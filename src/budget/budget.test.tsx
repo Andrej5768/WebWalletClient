@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
-import { budgetRowOf } from '../test/fixtures';
+import { budgetRowOf, outsidePlanOf } from '../test/fixtures';
 import {
   asPhone,
   bodyOf,
@@ -51,6 +51,7 @@ const budget = {
   incomeCategories: [],
   unconvertedCurrencies: [],
   categories: [food],
+  outsidePlan: outsidePlanOf(),
 };
 
 const range = planRange();
@@ -141,22 +142,100 @@ it('shows the free money, the planned income and overspending of the selected mo
   expect(screen.getByText(/Перевитрата в 1 категорії: /)).toBeInTheDocument();
 });
 
-it('shows the income of the table and names the money moved off the budget and spent without a category', async () => {
+it('shows the income of the table and lists under the plan what moved the free money outside it', async () => {
   api({
-    [`GET /api/v1/budget/${month}`]: () => json({ ...budget, income: 20250, inflow: 15250 }),
-    'GET /api/v1/budget': () =>
+    [`GET /api/v1/budget/${month}`]: () =>
       json({
-        ...plan,
-        totals: plan.totals.map((totals) =>
-          totals.month === month ? { ...totals, uncategorizedExpenses: 1250.5 } : totals,
-        ),
+        ...budget,
+        income: 20250,
+        inflow: 15250,
+        outsidePlan: outsidePlanOf({
+          uncategorizedSpending: 1250.5,
+          movedOut: 5000,
+          movedOutTo: [{ accountId: 7, name: 'Депозит', amount: 5000 }],
+        }),
       }),
   });
   renderApp('/budget');
 
   expect(plain((await screen.findByText(/20\s250,00/)).textContent)).toBe('20 250,00 ₴');
-  expect(screen.getByText(/5\s000,00 ₴ переказано з бюджету/)).toBeInTheDocument();
-  expect(await screen.findByText(/і 1\s250,50 ₴ без категорії/)).toBeInTheDocument();
+  // The income figure no longer repeats the transfer in its note
+  expect(screen.queryByText(/₴ переказано з бюджету/)).not.toBeInTheDocument();
+  // "Spent" is the spending of the categories: its note says how much more there is without one
+  expect(screen.getByText(/і 1\s250,50 ₴ без категорії/)).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Поза планом' })).toBeInTheDocument();
+  expect(plain(screen.getByRole('link', { name: /Витрати без категорії/ }).textContent)).toMatch(
+    /[-−]1 250,50 ₴/,
+  );
+  expect(plain(screen.getByRole('button', { name: /Переказано з бюджету/ }).textContent)).toMatch(
+    /[-−]5 000,00 ₴/,
+  );
+});
+
+it('explains a negative free sum by the plan when nothing is outside it', async () => {
+  api({ [`GET /api/v1/budget/${month}`]: () => json({ ...budget, readyToAssign: -500 }) });
+  renderApp('/budget');
+
+  expect(
+    await screen.findByText('Заплановано більше, ніж дохід місяця: зменште план або дочекайтесь доходів.'),
+  ).toBeInTheDocument();
+});
+
+it('sends from a negative free sum to what is outside the plan when something is', async () => {
+  api({
+    [`GET /api/v1/budget/${month}`]: () =>
+      json({
+        ...budget,
+        readyToAssign: -500,
+        outsidePlan: outsidePlanOf({ uncategorizedSpending: 1250.5 }),
+      }),
+  });
+  renderApp('/budget');
+
+  expect(
+    await screen.findByText(
+      'Зменште план або перегляньте «Поза планом» унизу: доходу місяця на все не вистачає.',
+    ),
+  ).toBeInTheDocument();
+});
+
+it('opens the previous month from the overspending it brought', async () => {
+  const previous = months[months.indexOf(month) - 1]!;
+  const requests = api({
+    [`GET /api/v1/budget/${month}`]: () =>
+      json({
+        ...budget,
+        outsidePlan: outsidePlanOf({
+          carriedOverspending: 340,
+          overspentEnvelopes: [{ categoryId: 3, name: 'Кафе', amount: 340 }],
+        }),
+      }),
+    [`GET /api/v1/budget/${previous}`]: () => json({ ...budget, month: previous }),
+  });
+  const router = renderApp('/budget');
+
+  await userEvent.click(await screen.findByRole('button', { name: /Перевитрата за / }));
+  await userEvent.click(await screen.findByRole('button', { name: /^Відкрити \S+ \d{4}$/ }));
+
+  await waitFor(() =>
+    expect(requests.some((request) => new URL(request.url).pathname.endsWith(`/budget/${previous}`))).toBe(
+      true,
+    ),
+  );
+  expect(router.state.location.search).toBe(`?month=${previous}`);
+});
+
+it('puts what is outside the plan under the list of a phone', async () => {
+  asPhone();
+  api({
+    [`GET /api/v1/budget/${month}`]: () =>
+      json({ ...budget, outsidePlan: outsidePlanOf({ uncategorizedSpending: 1250.5 }) }),
+  });
+  renderApp('/budget');
+
+  const field = await screen.findByRole('textbox', { name: /План: Продукти/ });
+  const link = screen.getByRole('link', { name: /Витрати без категорії/ });
+  expect(field.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
 it('asks for twelve months back and twelve ahead and shows income and expenses together', async () => {
