@@ -312,7 +312,7 @@ function AccountRow({
       style={{ opacity: account.archived ? 0.6 : 1 }}
       onDoubleClick={onPositions ?? onEdit}
     >
-      <Group gap={12} wrap="nowrap" py={8}>
+      <Group gap={12} wrap="nowrap" className={classes.name}>
         <ThemeIcon variant="light" color={accountColorName(account.type)} size={32} radius="md">
           {account.type && TYPE_ICONS[account.type]}
         </ThemeIcon>
@@ -320,7 +320,7 @@ function AccountRow({
           <Text fw={500} truncate>
             {account.name}
           </Text>
-          <Text size="xs" c="dimmed" truncate>
+          <Text size="xs" c="dimmed" truncate className={classes.kind}>
             {[link ? 'Monobank' : null, account.type && t(`accounts.types.${account.type}`)]
               .filter(Boolean)
               .join(' · ')}
@@ -347,9 +347,9 @@ function AccountRow({
       <Text className={`num ${classes.right}`} c="dimmed">
         {foreign && account.balanceInBase != null ? formatMoney(account.balanceInBase, baseCurrency) : ''}
       </Text>
-      <div>
+      <div className={classes.state}>
         {link && difference !== 0 ? (
-          <Stack gap={2} align="flex-start">
+          <Stack gap={2} align="flex-start" className={classes.difference}>
             <Badge color="yellow" variant="light" leftSection={<TriangleAlert size={12} />} className="num">
               {formatMoney(difference, link.currency ?? baseCurrency, { signed: true })}
             </Badge>
@@ -361,16 +361,19 @@ function AccountRow({
         ) : link ? (
           <Group gap={6} wrap="nowrap">
             <CircleCheck size={14} color="var(--ww-income)" />
-            <Text size="sm" c="dimmed">
-              {link.syncedUntil
-                ? t('accounts.syncedUntil', {
-                    date: formatDateTime(link.syncedUntil),
-                  })
-                : t('accounts.synced')}
+            <Text size="sm" c="dimmed" truncate>
+              {link.syncedUntil ? (
+                <>
+                  <span className={classes.wide}>{t('accounts.synced')} · </span>
+                  {formatDateTime(link.syncedUntil)}
+                </>
+              ) : (
+                t('accounts.synced')
+              )}
             </Text>
           </Group>
         ) : (
-          <Text size="sm" c="dimmed">
+          <Text size="sm" c="dimmed" truncate data-archived={account.archived || undefined}>
             {account.archived ? t('accounts.archived') : t('accounts.manual')}
           </Text>
         )}

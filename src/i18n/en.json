@@ -210,7 +210,6 @@
     "missingIncome": "The bank shows more: missing income?",
     "missingExpenses": "The bank shows less: missing expenses?",
     "synced": "Synced",
-    "syncedUntil": "Synced · {{date}}",
     "manual": "Manual",
     "archived": "Archived",
     "actions": "Account actions",

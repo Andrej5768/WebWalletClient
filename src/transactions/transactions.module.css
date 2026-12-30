@@ -107,6 +107,12 @@
     min-width: 0;
   }
 
+  /* As tall as the buttons beside it, and a full target for a finger */
+  .period :global(.mantine-NativeSelect-input) {
+    height: 44px;
+    min-height: 44px;
+  }
+
   .range {
     order: 1;
     width: 100%;
