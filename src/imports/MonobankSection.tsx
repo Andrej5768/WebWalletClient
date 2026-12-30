@@ -33,6 +33,12 @@ import { SyncNowButton } from './SyncNowButton';
 import { selectableAccounts } from '../lib/accounts';
 import classes from './imports.module.css';
 
+/** "Чорна картка" of "Чорна картка · 4821": the part that may be cut; the number after it tells two cards apart. */
+function cardName(title: string): string {
+  const cut = title.lastIndexOf(' · ');
+  return cut < 0 ? title : title.slice(0, cut);
+}
+
 export function MonobankSection({
   connectOpen,
   setConnectOpen,
@@ -196,8 +202,9 @@ export function MonobankSection({
                   return (
                     <Table.Tr key={link.id}>
                       <Table.Td>
-                        <Text size="sm" fw={500}>
-                          {link.title}
+                        <Text size="sm" fw={500} className={classes.cardTitle}>
+                          <span>{cardName(link.title)}</span>
+                          <span>{link.title.slice(cardName(link.title).length)}</span>
                         </Text>
                         <Badge variant="default" radius="sm" ff="monospace" size="sm">
                           {link.currency}

@@ -14,7 +14,7 @@ import {
 } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronDown, FileText, Landmark, TrendingUp, Upload } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccounts } from '../api/queries';
 import { FileDropInput } from '../components/FileDropInput';
@@ -33,6 +33,15 @@ import { ImportPreviewModal } from './ImportPreviewModal';
 import { MonobankSection } from './MonobankSection';
 
 type ZenMode = 'token' | 'file';
+
+/** Why the button above it is off: a disabled button alone does not say what is missing. */
+function Missing({ children }: { children: ReactNode }) {
+  return (
+    <Text size="xs" c="dimmed" mt={-8}>
+      {children}
+    </Text>
+  );
+}
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -181,6 +190,7 @@ export function ImportsPage() {
             <Button disabled={!privatFile} loading={privat.isPending} onClick={() => privat.mutate()}>
               {t('imports.privat.submit')}
             </Button>
+            {!privatFile && <Missing>{t('imports.needFile')}</Missing>}
           </Stack>
         </Card>
 
@@ -223,6 +233,7 @@ export function ImportsPage() {
             <Button disabled={!monoFile} loading={mono.isPending} onClick={() => mono.mutate()}>
               {t('imports.privat.submit')}
             </Button>
+            {!monoFile && <Missing>{t('imports.needFile')}</Missing>}
           </Stack>
         </Card>
 
@@ -279,6 +290,9 @@ export function ImportsPage() {
             >
               {t('imports.zen.submit')}
             </Button>
+            {zenMode === 'token'
+              ? !zenToken.trim() && <Missing>{t('imports.needToken')}</Missing>
+              : !zenFile && <Missing>{t('imports.needFile')}</Missing>}
           </Stack>
         </Card>
 
@@ -333,6 +347,7 @@ export function ImportsPage() {
             >
               {t('imports.privat.submit')}
             </Button>
+            {!freedomTrades && !freedomCash && <Missing>{t('imports.needReport')}</Missing>}
           </Stack>
         </Card>
       </SimpleGrid>

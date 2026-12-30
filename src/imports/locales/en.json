@@ -2,6 +2,9 @@
   "imports": {
     "import": "Import",
     "notStored": "The file is not stored.",
+    "needFile": "Choose a file first.",
+    "needToken": "Enter the token first.",
+    "needReport": "Choose at least one report first.",
     "sources": {
       "monobank": "Monobank — connect",
       "monobankPdf": "Monobank — PDF statement",
@@ -170,7 +173,7 @@
       "subtitle": "Trades and cash flows from the Freedom24 cabinet",
       "trades": "Trades",
       "cashFlows": "Cash flows",
-      "filesHint": "Both reports are needed. The files are not stored.",
+      "filesHint": "Both reports are needed for exact amounts. The files are not stored.",
       "account": "Brokerage account",
       "auto": "Account “Freedom Finance” — created when missing",
       "accountHint": "Importing again skips what is already there."

@@ -44,10 +44,21 @@
     min-width: 0;
   }
 
-  .cards td:nth-of-type(1) > :first-child {
+  /* The name gives way, the number of the card after it does not */
+  .cardTitle {
+    display: flex;
+    min-width: 0;
+    white-space: pre;
+  }
+
+  .cardTitle > :first-child {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+
+  .cardTitle > :last-child {
+    flex: none;
   }
 
   /* The currency is in the balance beside the name; its mark would only take the room of the name */
