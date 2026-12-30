@@ -5,6 +5,7 @@ import {
   CloseButton,
   Group,
   Kbd,
+  NativeSelect,
   SegmentedControl,
   Select,
   Stack,
@@ -22,6 +23,7 @@ import { categorySelectData } from '../lib/categories';
 import { formatDate } from '../lib/format';
 import type { Preset } from '../lib/periods';
 import type { TransactionFilters } from './useTransactionFilters';
+import classes from './transactions.module.css';
 import { selectableAccounts } from '../lib/accounts';
 
 const PRESETS: Preset[] = ['month', 'prevMonth', 'quarter', 'year', 'twelveMonths', 'all', 'custom'];
@@ -80,10 +82,24 @@ export function TransactionFiltersBar({ filters }: { filters: TransactionFilters
     <Card withBorder radius="md" padding="md">
       <Stack gap="sm">
         <Group gap="sm" wrap="wrap">
+          {/* Seven periods do not fit a phone in a row: there the same choice is a list */}
           <SegmentedControl
+            visibleFrom="sm"
             aria-label={t('transactions.period')}
             value={preset}
             onChange={(value) => update({ period: value === 'month' ? null : value })}
+            data={PRESETS.map((value) => ({ value, label: t(`transactions.presets.${value}`) }))}
+          />
+          <NativeSelect
+            hiddenFrom="sm"
+            size="sm"
+            className={classes.period}
+            aria-label={t('transactions.period')}
+            value={preset}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              update({ period: value === 'month' ? null : value });
+            }}
             data={PRESETS.map((value) => ({ value, label: t(`transactions.presets.${value}`) }))}
           />
           {preset === 'custom' ? (
@@ -97,13 +113,13 @@ export function TransactionFiltersBar({ filters }: { filters: TransactionFilters
               clearable
             />
           ) : (
-            <Text size="sm" c="dimmed">
+            <Text size="sm" c="dimmed" className={classes.range}>
               {period.from
                 ? `${formatDate(period.from)} – ${formatDate(period.to)}`
                 : t('transactions.allTime')}
             </Text>
           )}
-          <Group gap="sm" ml="auto">
+          <Group gap="sm" ml="auto" wrap="nowrap">
             <Button
               variant={filtersOpen ? 'light' : 'default'}
               size="sm"
@@ -146,6 +162,7 @@ export function TransactionFiltersBar({ filters }: { filters: TransactionFilters
                     {os === 'macos' ? '⌘ K' : 'Ctrl K'}
                   </Kbd>
                 }
+                className={classes.search}
                 onClick={() => setSearchOpen(true)}
               >
                 {t('transactions.search')}

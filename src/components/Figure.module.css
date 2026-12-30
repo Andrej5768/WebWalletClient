@@ -1,3 +1,28 @@
+/* The number is measured against the width its card gives it, whatever the grid. */
+.measure {
+  container-type: inline-size;
+}
+
+/*
+ * A key number stays on one line at its full size while it fits. A character of an amount takes about 0.58 of the
+ * size on average, so the width of the card divided by the number of characters gives the size at which a longer
+ * number still fits; below the floor it wraps. A plain block, not the library's text: that one sets its own size.
+ */
+.value {
+  --figure-size: 16px;
+  margin-top: 4px;
+  font-size: clamp(13px, calc(100cqi / (var(--figure-chars) * 0.58)), var(--figure-size));
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48em) {
+  .value {
+    --figure-size: 22px;
+  }
+}
+
 .bar {
   position: relative;
   background: var(--ww-subtle);

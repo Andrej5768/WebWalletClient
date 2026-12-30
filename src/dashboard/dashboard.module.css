@@ -90,6 +90,12 @@
   .axis {
     font-size: 22px;
   }
+
+  /* At that size a mark of the amounts does not fit left of the plot: it sits inside, over its line */
+  .mark {
+    text-anchor: start;
+    transform: translate(10px, -10px);
+  }
 }
 
 .minimum {

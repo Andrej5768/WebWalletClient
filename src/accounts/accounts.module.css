@@ -44,6 +44,10 @@
   background: var(--ww-subtle);
 }
 
+.name {
+  padding: 8px 0;
+}
+
 .right {
   text-align: right;
 }
@@ -60,8 +64,10 @@
 }
 
 /*
- * A phone: the name, the balance and the menu in a row; the currency and the amount in the base currency are left
- * out (the balance shows its currency), and the Monobank status, when there is one, moves under the account.
+ * A phone: an account takes two lines. The name has the first one to itself (beside a balance it was cut to two
+ * words), the state and the balance share the second. The currency and the amount in the base currency are left
+ * out (the balance shows its currency), and so is the kind of the account: the heading of its group says it.
+ * A difference from the bank takes the place of the state, with what to do about it under the row.
  */
 @media (max-width: 767.98px) {
   .sheet {
@@ -112,8 +118,88 @@
   }
 
   .head > :nth-child(5),
-  .group > :nth-child(5),
-  .item > :nth-child(5):not(:has(.mantine-Badge, svg)) {
+  .group > :nth-child(5) {
     display: none;
+  }
+
+  /*
+   * An account is not a row of the grid there but two lines that wrap: where the amount of a difference and a long
+   * balance do not fit one line, the balance goes under it; nothing is cut.
+   */
+  .item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-bottom: 8px;
+  }
+
+  /* The name takes the first line but for the menu (a 44px target there, the 8px gap and room for rounding) */
+  .item > :nth-child(1) {
+    flex: 1 1 calc(100% - 56px);
+    min-width: 0;
+    padding-bottom: 0;
+  }
+
+  .item > :nth-child(6) {
+    flex: none;
+  }
+
+  /* The balance keeps the right edge of the group totals above it: the menu's column stays free */
+  .item > :nth-child(3) {
+    order: 2;
+    flex: none;
+    align-self: flex-start;
+    margin-left: auto;
+    margin-right: 40px;
+  }
+
+  /* Under the name, not under its icon (32px and the 12px gap) */
+  .item > .state {
+    order: 1;
+    flex: 1 1 0;
+    align-self: flex-start;
+    min-width: 0;
+    padding: 0 0 0 44px;
+  }
+
+  /* "Manual" on every account that no bank fills says nothing: the line is left to the balance. "Archived" stays */
+  .item > .state:not(:has(svg, .difference, [data-archived])) {
+    visibility: hidden;
+  }
+
+  /*
+   * A difference from the bank: its amount takes the place of the sync date, left of the balance; the question and
+   * what to do about it go under both. The two wrappers step aside so that their parts wrap with the row.
+   */
+  .item > .state:has(.difference),
+  .difference {
+    display: contents;
+  }
+
+  .difference > * {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    margin-left: 44px;
+  }
+
+  .difference > :nth-child(1) {
+    order: 1;
+    flex: none;
+    align-self: flex-start;
+  }
+
+  .kind {
+    display: none;
+  }
+
+  /* Said by the check mark; kept for a screen reader */
+  .wide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

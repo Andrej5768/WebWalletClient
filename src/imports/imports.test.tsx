@@ -237,6 +237,14 @@ it('waits for the bank limit before the next request', async () => {
   expect(button).toBeDisabled();
 });
 
+it('counts a long wait for the bank in minutes', async () => {
+  const later = new Date(Date.now() + 45 * 60_000).toISOString();
+  mockApi({ ...base, 'GET /api/v1/banks/monobank': () => json({ ...connection, nextRequestAt: later }) });
+  renderPage();
+
+  expect(await screen.findByRole('button', { name: 'Синхронізувати через 45 хв' })).toBeDisabled();
+});
+
 it('reviews a PrivatBank statement before importing it', async () => {
   const requests = mockApi({
     ...base,

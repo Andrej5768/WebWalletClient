@@ -6,6 +6,12 @@
     "save": "Зберегти",
     "delete": "Видалити",
     "retry": "Спробувати ще раз",
+    "pages": {
+      "first": "Перша сторінка",
+      "previous": "Попередня сторінка",
+      "next": "Наступна сторінка",
+      "last": "Остання сторінка"
+    },
     "deleteWarning": "Цю дію не можна скасувати."
   },
   "files": {
@@ -188,10 +194,10 @@
     "unconverted": "Без курсу: {{currencies}}"
   },
   "accounts": {
-    "subtitle_one": "{{count}} рахунок · подвійний клік по рядку — редагувати",
-    "subtitle_few": "{{count}} рахунки · подвійний клік по рядку — редагувати",
-    "subtitle_many": "{{count}} рахунків · подвійний клік по рядку — редагувати",
-    "subtitle_other": "{{count}} рахунку · подвійний клік по рядку — редагувати",
+    "count_one": "{{count}} рахунок",
+    "count_few": "{{count}} рахунки",
+    "count_many": "{{count}} рахунків",
+    "count_other": "{{count}} рахунку",
     "showArchived": "Показати архівні",
     "collapseGroup": "Згорнути групу",
     "expandGroup": "Розгорнути групу",
@@ -206,7 +212,6 @@
     "missingIncome": "Банк показує більше: бракує доходів?",
     "missingExpenses": "Банк показує менше: бракує витрат?",
     "synced": "Синхронізовано",
-    "syncedUntil": "Синхронізовано · {{date}}",
     "manual": "Вручну",
     "archived": "Архівний",
     "actions": "Дії з рахунком",
@@ -442,7 +447,10 @@
     "spent": "Витрачено",
     "available": "Залишок",
     "unconverted": "Без курсу: {{currencies}} — ці суми не враховано.",
-    "overspent": "Перевитрата: {{names}}. Збільште план або перенесіть з іншої категорії.",
+    "overspent_one": "Перевитрата в {{count}} категорії: {{amount}}",
+    "overspent_few": "Перевитрата у {{count}} категоріях: {{amount}}",
+    "overspent_many": "Перевитрата у {{count}} категоріях: {{amount}}",
+    "overspent_other": "Перевитрата у {{count}} категорії: {{amount}}",
     "cover": "Покрити",
     "columns": {
       "category": "Категорія"
@@ -512,7 +520,12 @@
     "expense": "Витрати за місяць",
     "savingsRate": "Заощаджено {{percent}}% доходу",
     "toEnvelopes": "Розподілити по конвертах",
-    "monobankDifference": "Розбіжність із банком: {{names}}. Перевірте, чи всі операції враховано.",
+    "monobankDifference_one": "Розбіжність із банком на {{count}} рахунку",
+    "monobankDifference_few": "Розбіжність із банком на {{count}} рахунках",
+    "monobankDifference_many": "Розбіжність із банком на {{count}} рахунках",
+    "monobankDifference_other": "Розбіжність із банком на {{count}} рахунку",
+    "reviewDifference": "Звірити",
+    "planOverIncome": "Зменште план",
     "allReports": "Усі звіти",
     "sixMonths": "Доходи й витрати, 6 місяців",
     "allEnvelopes": "Усі конверти",

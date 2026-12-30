@@ -50,7 +50,7 @@ import { formatDateTime } from '../lib/format';
 import { accountColorName, sumInBase, type AccountType } from '../lib/accounts';
 import { formatMoney } from '../lib/money';
 import { DifferenceActions } from '../imports/DifferenceActions';
-import { useSyncNow } from '../imports/sync';
+import { syncWaitLabel, useSyncNow } from '../imports/sync';
 import { AccountFormModal } from './AccountFormModal';
 import { DebtsCard } from './DebtsCard';
 import { groupAccounts, type Account } from './groups';
@@ -113,6 +113,7 @@ export function AccountsPage() {
   );
   const groups = groupAccounts(accounts.data ?? [], showArchived);
   const syncNow = useSyncNow(monobank.data);
+  const failed = accounts.isError && !accounts.data;
   const count = (accounts.data ?? []).filter((account) => !account.archived).length;
   const currency = summary.data?.currency ?? 'UAH';
   const active = (accounts.data ?? []).filter((account) => !account.archived);
@@ -130,7 +131,8 @@ export function AccountsPage() {
           <Title order={1} size="h2">
             {t('nav.accounts')}
           </Title>
-          <Text c="dimmed">{t('accounts.subtitle', { count })}</Text>
+          {/* The count only once it is known: a failed or a pending request has not found zero */}
+          {accounts.data && <Text c="dimmed">{t('accounts.count', { count })}</Text>}
         </Stack>
         <Group gap="sm">
           <Checkbox
@@ -179,14 +181,12 @@ export function AccountsPage() {
         />
         <Figure
           label={t('accounts.creditDebt')}
-          amount={-creditDebt.total}
-          currency={currency}
+          {...(accounts.data ? { amount: -creditDebt.total, currency } : { value: '—' })}
           note={creditDebt.incomplete ? t('accounts.withoutRate') : undefined}
         />
         <Figure
           label={t('accounts.peopleDebt')}
-          amount={-peopleDebt.total}
-          currency={currency}
+          {...(accounts.data ? { amount: -peopleDebt.total, currency } : { value: '—' })}
           note={
             peopleDebt.incomplete
               ? t('accounts.withoutRate')
@@ -197,74 +197,77 @@ export function AccountsPage() {
         />
       </SimpleGrid>
 
-      <Card withBorder radius="md" p={0} style={{ overflowX: 'auto' }}>
-        <div className={classes.sheet}>
-          <div className={`${classes.row} ${classes.head}`}>
-            <span>{t('accounts.columns.account')}</span>
-            <span>{t('accounts.columns.currency')}</span>
-            <span className={classes.right}>{t('accounts.columns.balance')}</span>
-            <span className={classes.right}>{t('accounts.columns.inBase', { currency })}</span>
-            <span>{t('accounts.columns.status')}</span>
-            <span />
-          </div>
-          {accounts.isLoading && <Skeleton height={160} m="md" />}
-          {!accounts.isLoading && groups.length === 0 && (
-            <Stack align="center" gap={6} py={48}>
-              <Text fw={500}>{t('accounts.empty.title')}</Text>
-              <Text size="sm" c="dimmed">
-                {t('accounts.empty.text')}
-              </Text>
-            </Stack>
-          )}
-          {groups.map((group) => (
-            <div key={group.key}>
-              <div className={`${classes.row} ${classes.group}`}>
-                <UnstyledButton
-                  className={classes.groupToggle}
-                  onClick={() => toggleGroup(group.key)}
-                  aria-expanded={!collapsed.includes(group.key)}
-                  aria-label={t(
-                    collapsed.includes(group.key) ? 'accounts.expandGroup' : 'accounts.collapseGroup',
-                  )}
-                >
-                  {collapsed.includes(group.key) ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-                  <span>{t(`accounts.groups.${group.key}`)}</span>
-                  <Text span size="xs" c="dimmed" fw={400}>
-                    {group.accounts.length}
-                  </Text>
-                </UnstyledButton>
-                <span />
-                <span />
-                <span className={`num ${classes.right}`}>
-                  {group.totalInBase != null && formatMoney(group.totalInBase, currency)}
-                </span>
-                <span />
-                <span />
-              </div>
-              {collapsed.includes(group.key)
-                ? null
-                : group.accounts.map((account) => (
-                    <AccountRow
-                      key={account.id}
-                      account={account}
-                      link={links.get(account.id!)}
-                      baseCurrency={currency}
-                      onEdit={() => setEditing(account)}
-                      onArchive={() => archive.mutate(account)}
-                      onTransactions={() => void navigate(`/transactions?accountId=${account.id}`)}
-                      onNewTransaction={() => void navigate(`/transactions?new=1&accountId=${account.id}`)}
-                      sync={links.has(account.id!) ? syncNow : undefined}
-                      onPositions={
-                        account.type === 'INVESTMENT'
-                          ? () => void navigate(`/investments?tab=positions&accountId=${account.id}`)
-                          : undefined
-                      }
-                    />
-                  ))}
+      {/* Without the accounts there is nothing to list: the error above says so */}
+      {!failed && (
+        <Card withBorder radius="md" p={0} style={{ overflowX: 'auto' }}>
+          <div className={classes.sheet}>
+            <div className={`${classes.row} ${classes.head}`}>
+              <span>{t('accounts.columns.account')}</span>
+              <span>{t('accounts.columns.currency')}</span>
+              <span className={classes.right}>{t('accounts.columns.balance')}</span>
+              <span className={classes.right}>{t('accounts.columns.inBase', { currency })}</span>
+              <span>{t('accounts.columns.status')}</span>
+              <span />
             </div>
-          ))}
-        </div>
-      </Card>
+            {accounts.isLoading && <Skeleton height={160} m="md" />}
+            {accounts.isSuccess && groups.length === 0 && (
+              <Stack align="center" gap={6} py={48} px="md">
+                <Text fw={500}>{t('accounts.empty.title')}</Text>
+                <Text size="sm" c="dimmed" ta="center">
+                  {t('accounts.empty.text')}
+                </Text>
+              </Stack>
+            )}
+            {groups.map((group) => (
+              <div key={group.key}>
+                <div className={`${classes.row} ${classes.group}`}>
+                  <UnstyledButton
+                    className={classes.groupToggle}
+                    onClick={() => toggleGroup(group.key)}
+                    aria-expanded={!collapsed.includes(group.key)}
+                    aria-label={t(
+                      collapsed.includes(group.key) ? 'accounts.expandGroup' : 'accounts.collapseGroup',
+                    )}
+                  >
+                    {collapsed.includes(group.key) ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+                    <span>{t(`accounts.groups.${group.key}`)}</span>
+                    <Text span size="xs" c="dimmed" fw={400}>
+                      {group.accounts.length}
+                    </Text>
+                  </UnstyledButton>
+                  <span />
+                  <span />
+                  <span className={`num ${classes.right}`}>
+                    {group.totalInBase != null && formatMoney(group.totalInBase, currency)}
+                  </span>
+                  <span />
+                  <span />
+                </div>
+                {collapsed.includes(group.key)
+                  ? null
+                  : group.accounts.map((account) => (
+                      <AccountRow
+                        key={account.id}
+                        account={account}
+                        link={links.get(account.id!)}
+                        baseCurrency={currency}
+                        onEdit={() => setEditing(account)}
+                        onArchive={() => archive.mutate(account)}
+                        onTransactions={() => void navigate(`/transactions?accountId=${account.id}`)}
+                        onNewTransaction={() => void navigate(`/transactions?new=1&accountId=${account.id}`)}
+                        sync={links.has(account.id!) ? syncNow : undefined}
+                        onPositions={
+                          account.type === 'INVESTMENT'
+                            ? () => void navigate(`/investments?tab=positions&accountId=${account.id}`)
+                            : undefined
+                        }
+                      />
+                    ))}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <DebtsCard />
 
@@ -309,7 +312,7 @@ function AccountRow({
       style={{ opacity: account.archived ? 0.6 : 1 }}
       onDoubleClick={onPositions ?? onEdit}
     >
-      <Group gap={12} wrap="nowrap" py={8}>
+      <Group gap={12} wrap="nowrap" className={classes.name}>
         <ThemeIcon variant="light" color={accountColorName(account.type)} size={32} radius="md">
           {account.type && TYPE_ICONS[account.type]}
         </ThemeIcon>
@@ -317,7 +320,7 @@ function AccountRow({
           <Text fw={500} truncate>
             {account.name}
           </Text>
-          <Text size="xs" c="dimmed" truncate>
+          <Text size="xs" c="dimmed" truncate className={classes.kind}>
             {[link ? 'Monobank' : null, account.type && t(`accounts.types.${account.type}`)]
               .filter(Boolean)
               .join(' · ')}
@@ -344,9 +347,9 @@ function AccountRow({
       <Text className={`num ${classes.right}`} c="dimmed">
         {foreign && account.balanceInBase != null ? formatMoney(account.balanceInBase, baseCurrency) : ''}
       </Text>
-      <div>
+      <div className={classes.state}>
         {link && difference !== 0 ? (
-          <Stack gap={2} align="flex-start">
+          <Stack gap={2} align="flex-start" className={classes.difference}>
             <Badge color="yellow" variant="light" leftSection={<TriangleAlert size={12} />} className="num">
               {formatMoney(difference, link.currency ?? baseCurrency, { signed: true })}
             </Badge>
@@ -358,16 +361,19 @@ function AccountRow({
         ) : link ? (
           <Group gap={6} wrap="nowrap">
             <CircleCheck size={14} color="var(--ww-income)" />
-            <Text size="sm" c="dimmed">
-              {link.syncedUntil
-                ? t('accounts.syncedUntil', {
-                    date: formatDateTime(link.syncedUntil),
-                  })
-                : t('accounts.synced')}
+            <Text size="sm" c="dimmed" truncate>
+              {link.syncedUntil ? (
+                <>
+                  <span className={classes.wide}>{t('accounts.synced')} · </span>
+                  {formatDateTime(link.syncedUntil)}
+                </>
+              ) : (
+                t('accounts.synced')
+              )}
             </Text>
           </Group>
         ) : (
-          <Text size="sm" c="dimmed">
+          <Text size="sm" c="dimmed" truncate data-archived={account.archived || undefined}>
             {account.archived ? t('accounts.archived') : t('accounts.manual')}
           </Text>
         )}
@@ -402,7 +408,7 @@ function AccountRow({
               {sync.inProgress
                 ? t('imports.monobank.syncing')
                 : sync.waitSeconds > 0
-                  ? t('imports.monobank.syncIn', { seconds: sync.waitSeconds })
+                  ? syncWaitLabel(t, sync.waitSeconds)
                   : t('imports.monobank.syncNow')}
             </Menu.Item>
           )}

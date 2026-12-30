@@ -31,6 +31,13 @@ import { ScheduleFields } from './ScheduleFields';
 import { useCountdown } from './sync';
 import { SyncNowButton } from './SyncNowButton';
 import { selectableAccounts } from '../lib/accounts';
+import classes from './imports.module.css';
+
+/** "Чорна картка" of "Чорна картка · 4821": the part that may be cut; the number after it tells two cards apart. */
+function cardName(title: string): string {
+  const cut = title.lastIndexOf(' · ');
+  return cut < 0 ? title : title.slice(0, cut);
+}
 
 export function MonobankSection({
   connectOpen,
@@ -176,7 +183,7 @@ export function MonobankSection({
           </Card>
 
           <div style={{ overflowX: 'auto' }}>
-            <Table verticalSpacing="sm" miw={860}>
+            <Table verticalSpacing="sm" className={classes.cards}>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t('imports.monobank.columns.card')}</Table.Th>
@@ -195,14 +202,15 @@ export function MonobankSection({
                   return (
                     <Table.Tr key={link.id}>
                       <Table.Td>
-                        <Text size="sm" fw={500}>
-                          {link.title}
+                        <Text size="sm" fw={500} className={classes.cardTitle}>
+                          <span>{cardName(link.title)}</span>
+                          <span>{link.title.slice(cardName(link.title).length)}</span>
                         </Text>
                         <Badge variant="default" radius="sm" ff="monospace" size="sm">
                           {link.currency}
                         </Badge>
                       </Table.Td>
-                      <Table.Td w={240}>
+                      <Table.Td>
                         <Select
                           size="xs"
                           aria-label={t('imports.monobank.linkOf', { name: link.title })}
@@ -225,11 +233,8 @@ export function MonobankSection({
                         {link.bankBalance != null ? formatMoney(link.bankBalance, link.currency) : '—'}
                       </Table.Td>
                       <Table.Td>
-                        {link.accountId == null ? (
-                          <Text size="sm" c="dimmed">
-                            {t('imports.monobank.notSynced')}
-                          </Text>
-                        ) : difference !== 0 ? (
+                        {/* A card that goes nowhere says so in its account field, once */}
+                        {link.accountId == null ? null : difference !== 0 ? (
                           <Stack gap={2}>
                             <Badge
                               color="yellow"

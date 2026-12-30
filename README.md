@@ -33,6 +33,31 @@ backend, so a page reload starts with `POST /api/v1/auth/refresh`.
 CI runs all of the above on every push; the `api-drift` job reports when the backend spec moved ahead of the
 committed copy.
 
+### Looking at the pages
+
+`npm run screens` draws the main pages (overview, transactions, accounts, budget, imports, sign-in) as full-page
+PNG files in `screens/`, which Git ignores. The data is an invented heavy account from `e2e/heavy/`: nineteen
+accounts with long names in three currencies, a year of transactions, a budget with overspent envelopes, a
+connected bank. The backend is not needed; the date is fixed, so two runs give the same pictures.
+
+Each page is drawn in the light and the dark theme, in Ukrainian and English, 360 and 1280 pixels wide; the empty
+and the failed state of transactions and accounts once each. A file is named
+`<page>-<state>-<theme>-<language>-<width>.png`, for example `budget-heavy-dark-uk-360.png` or
+`accounts-error-light-uk-360.png`, and `-g` picks by that name:
+
+```bash
+npm run screens                                  # everything, 52 files
+npm run screens -- -g accounts                   # one page
+npm run screens -- -g budget-heavy-dark-uk-360   # one file
+```
+
+The pictures are for looking at, not for comparing: none are committed. A list that scrolls inside the page (the
+budget table on a wide screen) is drawn as far as it shows without scrolling.
+
+The same pages are checked by [axe](https://github.com/dequelabs/axe-core) in `e2e/a11y.spec.ts`, part of
+`npm run e2e`: a violation rated serious or critical fails the build. Violations that wait for a design decision
+are listed there by page and rule, with the reason.
+
 ## Design
 
 Mockups of every screen (light and dark themes) are kept as a design canvas. Main decisions:

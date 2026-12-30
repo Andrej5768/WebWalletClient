@@ -49,11 +49,12 @@ jobs:
           name: playwright-report
           path: test-results/
 
-  # The private image the server deploys (deploy/deploy.sh in the backend), from master once the checks pass.
+  # The private image a server deploys (deploy/deploy.sh in the backend), built once the checks pass: master for
+  # production, dev for the staging server. Only master also gets a tag with the commit.
   # Pushed with the token of the run only, no stored secrets.
   image:
     needs: [build, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/dev')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -73,7 +74,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -f deploy/Dockerfile -t "$IMAGE:master" -t "$IMAGE:$GITHUB_SHA" \
+          tags="-t $IMAGE:$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_NAME" = master ]; then tags="$tags -t $IMAGE:$GITHUB_SHA"; fi
+          docker build -f deploy/Dockerfile $tags \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" dist
           docker push --all-tags "$IMAGE"

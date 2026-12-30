@@ -17,14 +17,20 @@ const colorSchemeManager = localStorageColorSchemeManager({ key: 'ww-color-schem
 
 export function App() {
   const { t, i18n } = useTranslation();
-  // The cross of every modal and drawer is an icon only, so it gets its name for screen readers here, in the language
-  // of the interface.
+  // The cross of every modal and drawer and the arrows of every pager are icons only, so they get their names for
+  // screen readers here, in the language of the interface.
   const localizedTheme = useMemo(() => {
     const close = { closeButtonProps: { 'aria-label': t('common.close') } };
+    const pager = {
+      getControlProps: (control: 'first' | 'previous' | 'next' | 'last') => ({
+        'aria-label': t(`common.pages.${control}`),
+      }),
+    };
     return mergeThemeOverrides(theme, {
       components: {
         Modal: { defaultProps: close },
         Drawer: { defaultProps: close },
+        Pagination: { defaultProps: pager },
       },
     });
   }, [t]);

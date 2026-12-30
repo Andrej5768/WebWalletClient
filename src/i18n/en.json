@@ -6,6 +6,12 @@
     "save": "Save",
     "delete": "Delete",
     "retry": "Try again",
+    "pages": {
+      "first": "First page",
+      "previous": "Previous page",
+      "next": "Next page",
+      "last": "Last page"
+    },
     "deleteWarning": "This cannot be undone."
   },
   "files": {
@@ -188,8 +194,8 @@
     "unconverted": "No rate: {{currencies}}"
   },
   "accounts": {
-    "subtitle_one": "{{count}} account · double-click a row to edit",
-    "subtitle_other": "{{count}} accounts · double-click a row to edit",
+    "count_one": "{{count}} account",
+    "count_other": "{{count}} accounts",
     "showArchived": "Show archived",
     "collapseGroup": "Collapse group",
     "expandGroup": "Expand group",
@@ -204,7 +210,6 @@
     "missingIncome": "The bank shows more: missing income?",
     "missingExpenses": "The bank shows less: missing expenses?",
     "synced": "Synced",
-    "syncedUntil": "Synced · {{date}}",
     "manual": "Manual",
     "archived": "Archived",
     "actions": "Account actions",
@@ -432,7 +437,8 @@
     "spent": "Spent",
     "available": "Left",
     "unconverted": "No rate: {{currencies}} — these amounts are not counted.",
-    "overspent": "Overspent: {{names}}. Raise the plan or move some from another category.",
+    "overspent_one": "Overspent in {{count}} category: {{amount}}",
+    "overspent_other": "Overspent in {{count}} categories: {{amount}}",
     "cover": "Cover",
     "columns": {
       "category": "Category"
@@ -502,7 +508,10 @@
     "expense": "Expenses this month",
     "savingsRate": "Saved {{percent}}% of income",
     "toEnvelopes": "Assign to envelopes",
-    "monobankDifference": "Differs from the bank: {{names}}. Check that every transaction is recorded.",
+    "monobankDifference_one": "{{count}} account differs from the bank",
+    "monobankDifference_other": "{{count}} accounts differ from the bank",
+    "reviewDifference": "Review",
+    "planOverIncome": "Lower the plan",
     "allReports": "All reports",
     "sixMonths": "Income and expenses, 6 months",
     "allEnvelopes": "All envelopes",
