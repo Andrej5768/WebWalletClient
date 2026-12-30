@@ -47,7 +47,9 @@ export async function openScreen(
   await page.goto(screen.path);
   // The built page carries a static home with a heading of its own until the app replaces it
   await expect(page.locator('.ww-static')).toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // The first pages of a run open while the server is still warming up, all workers at once: on a loaded machine
+  // that takes longer than the usual five seconds
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
   // Drawn means: nothing is being fetched, no placeholder or spinner is left and the page has stopped growing,
   // three looks in a row. One request often starts the next (the feed, then what belongs to its days), so a single
   // quiet moment proves nothing.
