@@ -14,18 +14,18 @@ const cobalt: MantineColorsTuple = [
   '#072d57',
 ];
 
-// Dark grays in the spirit of the IntelliJ Darcula theme; shade 7 is the page background.
+// Near-black neutrals (the owner found the Darcula grays too gray, 2026-12-31); shade 7 is the page background.
 const dark: MantineColorsTuple = [
   '#e6e6e6',
   '#c9c9c9',
   '#ababab',
   '#959595',
-  '#5a5d60',
-  '#45484a',
-  '#3c3f41',
-  '#2b2b2b',
-  '#252526',
-  '#1e1e1f',
+  '#45474c',
+  '#2b2d30',
+  '#222326',
+  '#0e0e10',
+  '#0a0a0b',
+  '#060607',
 ];
 
 export const theme = createTheme({
@@ -64,10 +64,10 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--mantine-color-yellow-light-color': '#7a4e0e',
   },
   dark: {
-    '--mantine-color-body': '#2b2b2b',
+    '--mantine-color-body': '#0e0e10',
     '--mantine-color-text': '#e6e6e6',
-    '--mantine-color-default': '#313335',
-    '--mantine-color-default-border': '#5a5d60',
+    '--mantine-color-default': '#18191b',
+    '--mantine-color-default-border': '#45474c',
     '--mantine-color-dimmed': 'var(--ww-muted)',
     '--mantine-color-placeholder': 'var(--ww-faint)',
     '--mantine-color-error': 'var(--ww-expense)',

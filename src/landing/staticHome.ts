@@ -44,7 +44,7 @@ html.ww-returning .ww-static { display: none; }
 .ww-static footer { border-top: 1px solid #e4e4e7; margin-top: 48px; padding-top: 16px; font-size: 14px; }
 @media (prefers-color-scheme: dark) {
   .ww-static { color: #e6e6e6; } .ww-static a { color: #7aaef2; } .ww-static .lead { color: #ababab; }
-  .ww-static ul.cards li, .ww-static footer { border-color: #45484a; }
+  .ww-static ul.cards li, .ww-static footer { border-color: #2b2d30; }
 }
 </style>`;
 

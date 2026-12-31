@@ -47,7 +47,7 @@ export function legalPage(page: 'privacy' | 'terms', language: PublicLanguage = 
 ${seoHead(`/${page}`, language, title, firstSentence(main.intro))}
 <style>
 :root { color-scheme: light dark; --bg: #fafafa; --text: #18181b; --muted: #52525b; --border: #e4e4e7; --link: #0d52a8; }
-@media (prefers-color-scheme: dark) { :root { --bg: #2b2b2b; --text: #e6e6e6; --muted: #ababab; --border: #45484a; --link: #7aaef2; } }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e0e10; --text: #e6e6e6; --muted: #ababab; --border: #2b2d30; --link: #7aaef2; } }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; }
 main { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; }
 header, footer { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }

@@ -47,17 +47,17 @@
 }
 
 :root[data-mantine-color-scheme='dark'] {
-  --ww-bg: #2b2b2b;
-  --ww-surface: #313335;
-  --ww-subtle: #3c3f41;
-  --ww-border: #45484a;
-  --ww-border-strong: #5a5d60;
+  --ww-bg: #0e0e10;
+  --ww-surface: #18191b;
+  --ww-subtle: #222326;
+  --ww-border: #2b2d30;
+  --ww-border-strong: #45474c;
   --ww-text: #e6e6e6;
   --ww-muted: #b4b4b4;
   --ww-faint: #aaaaaa;
   --ww-income: #6cc48a;
   --ww-expense: #f5938d;
-  --ww-warn-bg: #3d3324;
+  --ww-warn-bg: #2a2212;
   --ww-warn-border: #eea94a;
   --ww-warn-text: #f2c27d;
   --ww-accent-text: #7aaef2;
